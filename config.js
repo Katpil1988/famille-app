@@ -3,6 +3,6 @@
    (Supabase > Project Settings > API Keys > onglet « Legacy API Keys » > anon public > Copy) */
 window.APP_CONFIG = {
   supabaseUrl: 'https://gnwhlpnpflcvdpghfcas.supabase.co',
-  supabaseAnonKey: '',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdud2hscG5wZmxjdmRwZ2hmY2FzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODI0MjYsImV4cCI6MjExMjE1ODQyNn0.RQP4VpFMVPphhiizRwqulqZmZB4WOWh50Fzy_41x2Lo',
   vapidPublicKey: ''
 };
