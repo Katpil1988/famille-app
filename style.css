@@ -548,3 +548,4 @@ body.liamv .gobtn{background:linear-gradient(135deg,#5B5BF7,#00B8D9)!important;b
 .phbig{width:100%;border-radius:14px;margin:8px 0}
 .chips.pick{display:flex;flex-wrap:wrap;gap:8px;flex-direction:row;overflow:visible}.chips.pick .chip{width:auto;flex:0 0 auto;display:inline-flex;padding:9px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
 .okx{color:var(--ok);font-weight:700}
+.timv .boom b{-webkit-text-stroke-color:#FF6B35;text-shadow:0 4px 0 #FF6B35}
