@@ -614,3 +614,7 @@ body.liamv .gobtn{background:linear-gradient(135deg,#5B5BF7,#00B8D9)!important;b
 .gchip.neg{background:linear-gradient(160deg,#FFE8E8,#FFD6D6)}.gchip.neg b{color:#C62828}
 .gcard{display:none}
 .htile .temo{font-size:40px;flex:0 0 56px}.liam~.lbl,.tlist+.lbl{margin-top:14px}
+.pmark{filter:none;opacity:1;width:36px;height:36px;font-size:20px;background:#fff;border:2px dashed #C7C2FF}
+.pmark.ok{background:linear-gradient(135deg,#FFF3C4,#FFD23F);border:2px solid #FFB703;box-shadow:0 0 10px rgba(255,183,3,.7)}
+.cb i{filter:none;opacity:1;background:#fff;border:2px dashed #D6D3E8}
+.cb.ok i{border:0}
