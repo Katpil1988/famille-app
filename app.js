@@ -682,12 +682,13 @@ const hwOf = p => ((S.settings.hw || {})[p]) || (p === 'Liam' ? '16:30' : '17:30
 const nowHM = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 
 /* ---------- Version Tim (9 ans) : pièces et grande étoile ---------- */
-const HABITS = [{ k: 'lect', t: 'Ma lecture du jour', i: 'bookr', c: 3 }, { k: 'dev', t: 'Mes devoirs', i: 'pen', c: 3 }, { k: 'linge', t: 'Mes affaires dans le bac à linge', i: 'laundry', c: 2 }, { k: 'sac', t: 'Préparer mon cartable', i: 'bag', c: 2 }];
+const HABITS = [{ k: 'lect', t: 'Ma lecture du jour', i: 'bookr', c: 3 }, { k: 'dev', t: 'Mes devoirs', i: 'pen', c: 3 }, { k: 'linge', t: 'Mes affaires dans le bac à linge', i: 'laundry', c: 2 }, { k: 'sac', t: 'Préparer mon cartable', i: 'bag', c: 2 }, { k: 'chambre', t: 'Ranger ma chambre', i: 'home', c: 2, days: [0, 2] }];
+const habsFor = d => HABITS.filter(h => !h.days || h.days.includes(pISO(d).getDay()));
 const isHab = t => t.kind === 'habit';
 function coinsOf(p) {
   const recs = S.tasks.filter(t => isHab(t) && t.who === p), days = {};
   let n = 0; recs.forEach(t => { const h = HABITS.find(x => x.k === t.k); if (h) { n += h.c; days[t.due] = (days[t.due] || 0) + 1; } });
-  Object.values(days).forEach(v => { if (v >= HABITS.length) n += 3; });
+  Object.entries(days).forEach(([d, v]) => { if (v >= habsFor(d).length) n += 3; });
   const mal = S.tasks.filter(t => isMalus(t) && t.who === p); mal.forEach(t => { n -= Math.abs(+t.a || 0); }); n = Math.max(0, n);
   const tr = Object.assign({ t: 'Une surprise', n: 50 }, ((S.settings.tresor || {})[p]) || {}), won = Math.floor(n / tr.n), paid = ((S.settings.tresorPaid || {})[p]) || 0;
   const last = mal.filter(t => diffD(t.due, TODAY) <= 2).sort((a, b) => a.due < b.due ? 1 : -1)[0] || null;
@@ -696,13 +697,13 @@ function coinsOf(p) {
 const STAR = '<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="sg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#FFF6A8"/><stop offset=".55" stop-color="#FFD23F"/><stop offset="1" stop-color="#FFA400"/></radialGradient></defs><path d="M60 8l15 32 35 4-26 24 7 35-31-18-31 18 7-35L10 44l35-4z" fill="url(#sg)" stroke="#E08A00" stroke-width="4" stroke-linejoin="round"/><circle cx="48" cy="56" r="5" fill="#5a3b00"/><circle cx="72" cy="56" r="5" fill="#5a3b00"/><path d="M50 70q10 9 20 0" fill="none" stroke="#5a3b00" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="66" r="4" fill="#FF9FB5" opacity=".8"/><circle cx="76" cy="66" r="4" fill="#FF9FB5" opacity=".8"/></svg>';
 const COIN = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#FFC83D" stroke="#C98A00" stroke-width="3"/><circle cx="20" cy="20" r="11" fill="none" stroke="#FFE27A" stroke-width="2.5"/><rect x="17.5" y="12" width="5" height="16" rx="2.5" fill="#C98A00"/></svg>';
 function vTim(p) {
-  const c = coinsOf(p), pc = Math.min(100, Math.round(c.into / c.tr.n * 100)), today = S.tasks.filter(t => isHab(t) && t.who === p && t.due === TODAY).map(t => t.k), all = today.length >= HABITS.length;
+  const c = coinsOf(p), pc = Math.min(100, Math.round(c.into / c.tr.n * 100)), today = S.tasks.filter(t => isHab(t) && t.who === p && t.due === TODAY).map(t => t.k), hs = habsFor(TODAY), all = hs.every(h => today.includes(h.k));
   return `<section class="tim" style="--pc:${PEOPLE[p].c}">
   <div class="coins">${COIN}<b>${c.into}</b><small>pièces</small></div>
   <div class="road"><div class="rbar"><i style="width:${pc}%"></i><span class="rcoin" style="left:${pc}%">${COIN}</span></div><button class="bigstar${c.ready ? ' won' : ''}" data-a="starInfo" data-p="${p}" aria-label="Le trésor">${STAR}</button></div>
   <p class="tleft">${c.ready ? '<b>Tu as gagné le trésor !</b> Va voir Papa ou Maman 🎉' : `Encore <b>${c.tr.n - c.into} pièces</b> pour l’étoile : ${esc(c.tr.t)}`}</p>${c.last ? `<p class="malus">−${Math.abs(c.last.a)} pièce${Math.abs(c.last.a) > 1 ? 's' : ''}${c.last.why ? ' · ' + esc(c.last.why) : ''}</p>` : ''}</section>
-  <section class="tlist">${HABITS.map(h => { const d = today.includes(h.k); return `<button class="htile${d ? ' done' : ''}" data-a="${d ? 'noop' : 'habit'}" data-p="${p}" data-k="${h.k}">${J[h.i]}<span>${esc(h.t)}</span>${d ? '<i class="hok">✓</i>' : `<i class="hc">+${h.c} ${COIN}</i>`}</button>`; }).join('')}
-  <div class="perfect${all ? ' on' : ''}">${J.star}<span>${all ? 'Journée parfaite ! +3 pièces bonus' : 'Fais les ' + HABITS.length + ' pour gagner +3 pièces bonus'}</span></div>${gameCard(p)}</section>`;
+  <section class="tlist">${hs.map(h => { const d = today.includes(h.k); return `<button class="htile${d ? ' done' : ''}${h.days && !d ? ' blink' : ''}" data-a="${d ? 'noop' : 'habit'}" data-p="${p}" data-k="${h.k}">${J[h.i]}<span>${esc(h.t)}${h.days ? `<small>Bonus du ${pISO(TODAY).getDay() === 2 ? 'mardi' : 'dimanche'} soir 🧹</small>` : ''}</span>${d ? '<i class="hok">✓</i>' : `<i class="hc">+${h.c} ${COIN}</i>`}</button>`; }).join('')}
+  <div class="perfect${all ? ' on' : ''}">${J.star}<span>${all ? 'Journée parfaite ! +3 pièces bonus' : 'Fais les ' + hs.length + ' pour gagner +3 pièces bonus'}</span></div>${gameCard(p)}</section>`;
 }
 
 /* ---------- Lecture du jour (Tim) ---------- */
@@ -1088,7 +1089,7 @@ async function onClick(ev) {
     case 'devGo': devFocus(id); break;
     case 'devStep': if (T) { const i = nextStep(T); if (i >= 0) { const g0 = progOf(T.who), c0 = cagOf(T.who); act(() => { T.steps[i].done = true; T.steps[i].at = TODAY; T.steps[i].h = new Date().getHours(); if (nextStep(T) < 0) { T.done = true; T.doneAt = TODAY; } }); const g1 = progOf(T.who), nb = g1.badges.find((b, k) => b.ok && !g0.badges[k].ok); devFocus(id, nextStep(T) >= 0 ? 'Bien joué ! Étape suivante :' : '', { pts: cagOf(T.who).pts - c0.pts, cash: cagOf(T.who).won > c0.won ? c0.r.euros : 0, left: nextStep(T) >= 0 ? T.steps.filter(x => !x.done).length : 0, worth: ptsFor(T, c0.r), up: g1.lvl > g0.lvl ? g1.lvl : 0, badge: nb }); } } break;
     case 'badges': badgesModal(p); break;
-    case 'habit': if (b.dataset.k === 'lect') { openLect(p); break; } { const h = HABITS.find(x => x.k === b.dataset.k); if (h && !S.tasks.some(t => isHab(t) && t.who === p && t.k === h.k && t.due === TODAY)) { const r0 = b.getBoundingClientRect(), c0 = coinsOf(p); act(() => { S.tasks.push({ id: uid(), kind: 'habit', who: p, k: h.k, due: TODAY, done: true, label: h.t }); }); const c1 = coinsOf(p); coinFly(r0.right - 50, r0.top + r0.height / 2, '+' + (c1.n - c0.n)); boom(r0.left + r0.width / 2, r0.top + r0.height / 2, timCheer(), c1.ready && !c0.ready); if (!(c1.ready && !c0.ready) && S.tasks.filter(t => isHab(t) && t.who === p && t.due === TODAY).length >= HABITS.length) setTimeout(() => boom(innerWidth / 2, innerHeight / 2.5, '🌟 Journée parfaite ! 🌟', true), 700);
+    case 'habit': if (b.dataset.k === 'lect') { openLect(p); break; } { const h = HABITS.find(x => x.k === b.dataset.k); if (h && !S.tasks.some(t => isHab(t) && t.who === p && t.k === h.k && t.due === TODAY)) { const r0 = b.getBoundingClientRect(), c0 = coinsOf(p); act(() => { S.tasks.push({ id: uid(), kind: 'habit', who: p, k: h.k, due: TODAY, done: true, label: h.t }); }); const c1 = coinsOf(p); coinFly(r0.right - 50, r0.top + r0.height / 2, '+' + (c1.n - c0.n)); boom(r0.left + r0.width / 2, r0.top + r0.height / 2, timCheer(), c1.ready && !c0.ready); if (!(c1.ready && !c0.ready) && habsFor(TODAY).every(h => S.tasks.some(t => isHab(t) && t.who === p && t.k === h.k && t.due === TODAY))) setTimeout(() => boom(innerWidth / 2, innerHeight / 2.5, '🌟 Journée parfaite ! 🌟', true), 700);
       if (c1.ready && !c0.ready) setTimeout(() => openModal(`<div class="focus"><div class="bigstar won solo">${STAR}</div><h2>Tu as gagné le trésor !</h2><p class="fnext">${esc(c1.tr.t)}</p><p class="small">Va le montrer à Papa ou Maman 🎉</p><button class="gobtn" style="--pc:${PEOPLE[p].c}" data-a="close">Youpi !</button></div>`), 700); } break; }
     case 'noop': break;
     case 'lDone': if (T && !T.done) { const [x, y] = centerOf(b), pts = ptsFor(T, cagRules(T.who)), w0 = cagOf(T.who).won, pf0 = perfectDay(T.who), pk0 = palKeys(T.who); act(() => { (T.steps || []).forEach(s => { if (!s.done) { s.done = true; s.at = TODAY; } }); T.done = true; T.doneAt = TODAY; }, cheer() + ' +' + pts + ' points'); gainFx(T.who, x, y, pts, w0, pf0, pk0); } break;
