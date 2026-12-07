@@ -580,3 +580,11 @@ body.liamv .gobtn{background:linear-gradient(135deg,#5B5BF7,#00B8D9)!important;b
 @keyframes rise{to{transform:translateY(calc(-100vh - 160px)) rotate(8deg)}}
 .gend .sbtn{font-size:17px;font-weight:800;padding:14px}.g-ballons .gend .sbtn{color:#1d4e89;background:rgba(255,255,255,.7)}.g-ballons .gend{color:#123a66}
 .bal::before{content:"";position:absolute;inset:-14px}
+.rbar{overflow:visible}
+.pmark{position:absolute;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;display:grid;place-items:center;font-size:19px;border-radius:50%;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.18);filter:grayscale(.85);opacity:.75}
+.pmark.ok{filter:none;opacity:1;animation:twinkle 1.6s ease-in-out infinite}
+.liam .road{margin-top:16px}
+.startbtn{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:24px;padding:16px;font:inherit;text-align:left;color:#fff;background:linear-gradient(135deg,#FF5F1F,#FFB703);box-shadow:0 8px 22px rgba(255,95,31,.35)}
+.startbtn .se{font-size:44px;line-height:1}.startbtn span:nth-child(2){flex:1}.startbtn b{display:block;font-size:23px}.startbtn small{display:block;font-weight:700;opacity:.95}
+.startbtn i{font-style:normal;font-weight:900;font-size:18px;background:rgba(255,255,255,.28);padding:8px 12px;border-radius:99px}
+.startbtn.now{animation:blinkt 1s ease-in-out infinite}.startbtn.now .se{animation:wob .8s ease-in-out infinite}

@@ -399,18 +399,19 @@ function progOf(p) {
 /* ---------- Cagnotte (points) ---------- */
 const isNote = t => t.kind === 'note';
 const eur = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',').replace(',00', '') + ' €';
-const CAGDEF = { ex: 5, learn: 10, test: 15, theo: 10, g60: 10, g80: 20, seuil: 500, euros: 10 };
+const CAGDEF = { ex: 5, learn: 10, test: 15, theo: 10, start: 2, g60: 10, g80: 20, seuil: 500, euros: 10 };
 const isTheo = t => t.kind === 'theo';
 const isMalus = t => t.kind === 'malus';
-const isMeta = t => ['malus', 'jphoto', 'habit', 'theo', 'note'].includes(t.kind);
+const isMeta = t => ['malus', 'jphoto', 'habit', 'theo', 'note', 'start'].includes(t.kind);
 const TYPL = { ex: 'Devoir fini', learn: 'Leçon étudiée', test: 'Interro préparée' };
 const devType = t => t.type || (t.test ? 'test' : /le[çc]on|th[ée]orie|[ée]tudier|apprendre/i.test((t.steps || []).map(x => x.t).join(' ') + ' ' + (t.what || '')) ? 'learn' : 'ex');
-function cagRules(p) { S.settings.cag = S.settings.cag || {}; const r = Object.assign({}, CAGDEF, S.settings.cag[p] || {}); ['ex', 'learn', 'test', 'theo', 'g60', 'g80', 'seuil', 'euros'].forEach(k => { if (!(r[k] >= 0)) r[k] = CAGDEF[k]; }); if (!(r.seuil > 0)) r.seuil = CAGDEF.seuil; return r; }
-const ptsFor = (t, r) => r[devType(t)];
+function cagRules(p) { S.settings.cag = S.settings.cag || {}; const r = Object.assign({}, CAGDEF, S.settings.cag[p] || {}); ['ex', 'learn', 'test', 'theo', 'start', 'g60', 'g80', 'seuil', 'euros'].forEach(k => { if (!(r[k] >= 0)) r[k] = CAGDEF[k]; }); if (!(r.seuil > 0)) r.seuil = CAGDEF.seuil; return r; }
+const ptsFor = (t, r) => t.pts > 0 ? t.pts : r[devType(t)];
 function cagOf(p) {
   const r = cagRules(p), gains = S.tasks.filter(t => isDev(t) && t.who === p && t.done).map(t => ({ d: t.doneAt || t.due, w: `${TYPL[devType(t)]} · ${t.subj}`, a: ptsFor(t, r), i: devType(t) === 'test' ? 'book' : devType(t) === 'learn' ? 'grade' : 'pen' })).sort((a, b) => a.d < b.d ? 1 : -1);
   S.tasks.filter(t => isTheo(t) && t.who === p).forEach(t => gains.push({ d: t.due, w: 'Théorie du jour revue', a: r.theo, i: 'grade' }));
   S.tasks.filter(t => isNote(t) && t.who === p).forEach(t => { const pc = t.score / t.max * 100, a = pc >= 80 ? r.g80 : pc >= 60 ? r.g60 : 0; if (a) gains.push({ d: t.due, w: `Contrôle ${t.subj} ${t.score}/${t.max}`, a, i: 'star' }); });
+  S.tasks.filter(t => t.kind === 'start' && t.who === p).forEach(t => gains.push({ d: t.due, w: 'Je me suis lancé', a: r.start, i: 'rocket' }));
   S.tasks.filter(t => isMalus(t) && t.who === p).forEach(t => gains.push({ d: t.due, w: 'Retiré' + (t.why ? ' · ' + t.why : ''), a: -Math.abs(+t.a || 0), i: 'target' }));
   gains.sort((a, b) => a.d < b.d ? 1 : -1);
   const pts = Math.max(0, gains.reduce((x, g) => x + g.a, 0)), won = Math.floor(pts / r.seuil), paidRaw = (S.settings.paid || {})[p] || 0, paid = Math.min(won, paidRaw);
@@ -429,10 +430,11 @@ function cagCard(p) {
 function cagHow(p) {
   const r = cagRules(p);
   openModal(`<h2>Comment gagner des points</h2><div class="how">
+  <div class="gain">${J.rocket}<span>Appuyer sur « Je commence » à l’heure des devoirs</span><b>+${r.start} pts</b></div>
   <div class="gain">${J.pen}<span>Un devoir fini</span><b>+${r.ex} pts</b></div>
   <div class="gain">${J.grade}<span>Revoir la théorie du jour (une fois par jour)</span><b>+${r.theo} pts</b></div>
   <div class="gain">${J.chat}<span>Étudier une leçon</span><b>+${r.learn} pts</b></div>
-  <div class="gain">${J.book}<span>Étudier pour une interro ou un contrôle</span><b>+${r.test} pts</b></div>
+  <div class="gain">${J.book}<span>Étudier pour une interro (en 3 petites révisions)</span><b>+${r.test} pts</b></div>
   <div class="gain">${J.star}<span>Contrôle réussi à 60 % ou plus</span><b>+${r.g60} pts</b></div>
   <div class="gain">${J.trophy}<span>Contrôle réussi à 80 % ou plus</span><b>+${r.g80} pts</b></div>
   <div class="gain">${J.coin}<span>Quand tu arrives à ${r.seuil} points</span><b>${eur(r.euros)}</b></div></div>
@@ -445,11 +447,11 @@ function goalModal(p) {
 function cagParent(k) {
   const c = cagOf(k), ph = lastPhoto(k);
   return `${ph ? `<button class="phthumb${ph.due === TODAY ? '' : ' old'}" data-a="phView" data-id="${esc(ph.id)}"><img src="${ph.img}" alt="Journal de classe"><span><b>${ph.due === TODAY ? 'Photo du journal · aujourd’hui ✓' : 'Pas de photo aujourd’hui'}</b><small>${ph.due === TODAY ? 'Touche pour agrandir' : 'Dernière : ' + esc(fmtD(ph.due))}</small></span></button>` : '<p class="small wtx">Pas encore de photo du journal.</p>'}${S.tasks.some(t => isTheo(t) && t.who === k && t.due === TODAY) ? '<p class="small okx">✓ Théorie de maths lue aujourd’hui</p>' : '<p class="small wtx">Théorie de maths pas encore lue</p>'}` + `<div class="row2 sub"><span class="lbl">${J.coin}Points</span><b class="cagmini">${c.into} / ${c.r.seuil}${c.toGive ? ' · ' + eur(c.toGive) + ' à donner' : ''}</b></div>
-  <div class="row0 wrapr"><button class="sbtn sm" data-a="noteAdd" data-p="${k}">${J.star}Résultat de contrôle</button>${c.toGive ? `<button class="sbtn sm pri" data-a="cagPaid" data-p="${k}">J’ai donné ${eur(c.toGive)}</button>` : ''}<button class="sbtn sm" data-a="motSet" data-p="${k}">💌 Mot du jour</button><button class="sbtn sm" data-a="malus" data-p="${k}">− Retirer des points</button><button class="sbtn sm" data-a="cagRules" data-p="${k}">Règles</button></div>`;
+  <div class="row0 wrapr"><button class="sbtn sm" data-a="noteAdd" data-p="${k}">${J.star}Résultat de contrôle</button>${c.toGive ? `<button class="sbtn sm pri" data-a="cagPaid" data-p="${k}">J’ai donné ${eur(c.toGive)}</button>` : ''}${palOf(k).filter(x => x.ok && !x.given).map(x => `<button class="sbtn sm pri" data-a="palGiven" data-p="${k}" data-k="${x.key}">${x.e} ${esc(x.t)} · donné ✓</button>`).join('')}<button class="sbtn sm" data-a="motSet" data-p="${k}">💌 Mot du jour</button><button class="sbtn sm" data-a="palSet" data-p="${k}">🎁 Récompenses</button><button class="sbtn sm" data-a="malus" data-p="${k}">− Retirer des points</button><button class="sbtn sm" data-a="cagRules" data-p="${k}">Règles</button></div>`;
 }
 function rulesModal(k) {
   const r = cagRules(k), f = (n, l, st) => `<label>${l}<input name="${n}" type="number" inputmode="numeric" min="0" step="${st || 1}" value="${r[n]}"></label>`;
-  openModal(`<h2>Règles des points · ${esc(k)}</h2><form class="f" data-f="rules" data-p="${k}">${f('ex', 'Devoir fini')}${f('theo', 'Théorie du jour revue')}${f('learn', 'Leçon étudiée')}${f('test', 'Étude pour une interro')}<div class="row0">${f('g60', 'Contrôle ≥ 60 %')}${f('g80', 'Contrôle ≥ 80 %')}</div><div class="row0">${f('seuil', 'Points nécessaires')}${f('euros', 'Montant (€)', 0.5)}</div><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`);
+  openModal(`<h2>Règles des points · ${esc(k)}</h2><form class="f" data-f="rules" data-p="${k}">${f('ex', 'Devoir fini')}${f('theo', 'Théorie de maths lue')}${f('start', 'Bonus « Je commence »')}${f('learn', 'Leçon étudiée')}${f('test', 'Étude pour une interro')}<div class="row0">${f('g60', 'Contrôle ≥ 60 %')}${f('g80', 'Contrôle ≥ 80 %')}</div><div class="row0">${f('seuil', 'Points nécessaires')}${f('euros', 'Montant (€)', 0.5)}</div><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`);
 }
 function noteModal(k) {
   const r = cagRules(k);
@@ -555,7 +557,7 @@ function devList(p) {
 }
 function devRow(t, parent, noAv) {
   const n = t.steps.filter(x => x.done).length, late = !t.done && diffD(TODAY, t.due) <= 1;
-  return `<button class="drow${t.done ? ' isdone' : ''}" data-a="devDetail" data-id="${esc(t.id)}">${parent && !noAv ? av(t.who) : `<span class="sico">${subI(t.subj)}</span>`}<span class="tx"><b>${esc(t.subj)}${t.test ? ' · contrôle' : ''}</b><small>${t.done ? 'terminé' : esc(devDue(t))}${!parent && t.what && t.what !== t.subj ? ' · ' + esc(t.what) : ''}</small></span>${parent ? `<span class="st ${t.done ? 'ok' : late ? 'late' : ''}">${t.done ? 'Fait' : 'Pas fait'}</span>` : `<span class="st ${t.done ? 'ok' : ''}">${t.done ? 'Fait' : n + '/' + t.steps.length}</span>`}</button>`;
+  return `<button class="drow${t.done ? ' isdone' : ''}" data-a="devDetail" data-id="${esc(t.id)}">${parent && !noAv ? av(t.who) : `<span class="sico">${subI(t.subj)}</span>`}<span class="tx"><b>${esc(t.subj)}${t.sess ? ' · révision ' + t.sess : t.test ? ' · contrôle' : ''}</b><small>${t.done ? 'terminé' : esc(devDue(t))}${t.sess ? ' · interro ' + esc(fmtD(t.exam)) : ''}${!parent && t.what && t.what !== t.subj ? ' · ' + esc(t.what) : ''}</small></span>${parent ? `<span class="st ${t.done ? 'ok' : late ? 'late' : ''}">${t.done ? 'Fait' : 'Pas fait'}</span>` : `<span class="st ${t.done ? 'ok' : ''}">${t.done ? 'Fait' : n + '/' + t.steps.length}</span>`}</button>`;
 }
 function devParent() {
   const ts = S.tasks.filter(t => isDev(t) && (t.done ? diffD(t.doneAt || t.due, TODAY) <= 2 : diffD(TODAY, t.due) <= 7)).sort(devUrg);
@@ -582,6 +584,12 @@ function mkDev(who, d) {
   const steps = type === 'test' ? ['Relire la théorie', 'Refaire les exemples du cours', 'Me tester sans regarder'] : type === 'learn' ? ['Lire la leçon', 'La redire sans regarder'] : [what];
   const subj = String(d.subj || 'Devoir');
   return { id: uid(), kind: 'devoir', type, who, subj, what, label: subj + ' : ' + what, due: /^\d{4}-\d{2}-\d{2}$/.test(d.due || '') ? d.due : addD(TODAY, 1), test: type === 'test', steps: steps.map(x => ({ t: x, done: false })), done: false, doneAt: null };
+}
+function mkDevs(who, d) {
+  const t = mkDev(who, d); if (t.type !== 'test') return [t];
+  const r = cagRules(who), days = [3, 2, 1].map(n => addD(t.due, -n)).filter(x => x >= TODAY), ds = days.length ? days : [TODAY];
+  const each = Math.max(1, Math.round(r.test / ds.length));
+  return ds.map((x, i) => Object.assign(mkDev(who, Object.assign({}, d, { type: 'test' })), { due: x, exam: t.due, sess: (i + 1) + '/' + ds.length, pts: each, what: t.what, label: t.subj + ' · révision ' + (i + 1) + '/' + ds.length, steps: [{ t: ['Relire la théorie', 'Refaire les exemples', 'Me tester sans regarder'][ds.length === 1 ? 0 : Math.min(2, i + (3 - ds.length))], done: false }] }));
 }
 const PHOTO_PROMPT = () => `Tu lis la photo d'une page de journal de classe d'un élève en Belgique (enseignement secondaire, en français).
 Aujourd'hui nous sommes le ${TODAY} (${pISO(TODAY).toLocaleDateString('fr-BE', { weekday: 'long' })}).
@@ -760,7 +768,15 @@ function boom(x, y, txt, big) {
 const centerOf = el => { const r = el ? el.getBoundingClientRect() : null; return r ? [r.left + r.width / 2, r.top + r.height / 2] : [innerWidth / 2, innerHeight / 2]; };
 const photoToday = p => ((S.settings.photoDay || {})[p]) === TODAY;
 const perfectDay = p => photoToday(p) && S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY) && !S.tasks.some(t => isDev(t) && t.who === p && !t.done && t.due <= addD(TODAY, 1));
-function gainFx(p, x, y, pts, w0, pf0) {
+const PALDEF = [{ f: .25, t: 'Choisir le dessert', e: '🍨' }, { f: .5, t: '30 min d’écran en plus', e: '🎮' }, { f: .75, t: 'Choisir le film du vendredi', e: '🎬' }];
+function palOf(p) {
+  const c = cagOf(p), cus = ((S.settings.pal || {})[p]) || {}, given = ((S.settings.palGiven || {})[p]) || [], cyc = Math.floor(c.pts / c.r.seuil);
+  return PALDEF.map((d, i) => { const at = Math.round(c.r.seuil * d.f), key = cyc + ':' + i, t = (cus[i] && cus[i].t) || d.t, e = (cus[i] && cus[i].e) || d.e; return { i, at, key, t, e, ok: c.into >= at, given: given.includes(key) }; });
+}
+const palKeys = p => palOf(p).filter(x => x.ok).map(x => x.key).join(',');
+function gainFx(p, x, y, pts, w0, pf0, pk0) {
+  if (pk0 != null) { const nw = palOf(p).filter(z => z.ok && !pk0.split(',').includes(z.key)).pop(); if (nw && cagOf(p).won === w0) { boom(x, y, '+' + pts); setTimeout(() => { boom(innerWidth / 2, innerHeight / 2.5, nw.e + ' Débloqué !', true); openModal(`<div class="focus" style="--pc:${PEOPLE[p].c}"><div class="bigcash">${nw.e}</div><p class="small">${nw.at} points atteints</p><h2>Tu as débloqué : ${esc(nw.t)} !</h2><p class="small">Montre ça à Papa ou Maman 🎉</p><button class="gobtn" data-a="close">Trop bien !</button></div>`); }, 500); return; } }
+
   boom(x, y, '+' + pts);
   const c = cagOf(p);
   if (c.won > w0) setTimeout(() => { boom(innerWidth / 2, innerHeight / 2.5, eur(c.r.euros) + ' !', true); openModal(`<div class="focus" style="--pc:${PEOPLE[p].c}"><div class="bigcash">💶</div><h2>Tu as gagné ${eur(c.r.euros)} !</h2><p class="small">${c.r.seuil} points atteints. Va montrer ça à Papa ou Maman 🎉</p><button class="gobtn" data-a="close">Yesss !</button></div>`); }, 500);
@@ -832,19 +848,22 @@ function playGame(p) {
 function vLiam(p) {
   const c = cagOf(p), r = c.r, pc = Math.min(100, Math.round(c.into / r.seuil * 100)), near = r.seuil - c.into <= 60;
   const ph = photoToday(p), th = S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY);
-  const items = S.tasks.filter(t => isDev(t) && t.who === p && (!t.done || t.doneAt === TODAY)).sort((a, b) => (a.done - b.done) || devUrg(a, b));
+  const items = S.tasks.filter(t => isDev(t) && t.who === p && (!t.done || t.doneAt === TODAY) && !(t.sess && !t.done && t.due > TODAY)).sort((a, b) => (a.done - b.done) || devUrg(a, b));
+  const pal = palOf(p), nextPal = pal.find(x => !x.ok), started = S.tasks.some(t => t.kind === 'start' && t.who === p && t.due === TODAY), nowT = nowHM();
+  const showStart = !started && nowT >= '15:00' && nowT <= '21:30' && (items.some(t => !t.done) || !th), hwNow = nowT >= hwOf(p);
   const open = items.filter(t => !t.done), all = perfectDay(p);
   const todo = S.tasks.filter(t => live(t) && t.kind === 'task' && !isDev(t) && t.who === p && !t.done && t.due >= TODAY && diffD(TODAY, t.due) <= 1);
   const lastM = S.tasks.filter(t => isMalus(t) && t.who === p && diffD(t.due, TODAY) <= 2).sort((a, b) => a.due < b.due ? 1 : -1)[0];
   let h = motCard(p) + `<section class="tim liam" style="--pc:${PEOPLE[p].c}">
   <div class="coins">${J.coin}<b>${c.into}</b><small>/ ${r.seuil} pts</small></div>
-  <div class="road"><div class="rbar"><i style="width:${pc}%"></i></div><button class="cash${c.toGive ? ' won' : near ? ' near' : ''}" data-a="cagHow" data-p="${p}" aria-label="Comment gagner">💶<b>${eur(r.euros)}</b></button></div>
-  <p class="tleft">${c.toGive ? `<b>${eur(c.toGive)} gagnés !</b> Montre ça à Papa ou Maman 🎉` : `Encore <b>${r.seuil - c.into} points</b> pour tes ${eur(r.euros)}`}</p>${lastM ? `<p class="malus">−${Math.abs(lastM.a)} points${lastM.why ? ' · ' + esc(lastM.why) : ''}</p>` : ''}</section>
+  <div class="road"><div class="rbar"><i style="width:${pc}%"></i>${pal.map(x => `<span class="pmark${x.ok ? ' ok' : ''}" style="left:${Math.round(x.at / r.seuil * 100)}%">${x.e}</span>`).join('')}</div><button class="cash${c.toGive ? ' won' : near ? ' near' : ''}" data-a="cagHow" data-p="${p}" aria-label="Comment gagner">💶<b>${eur(r.euros)}</b></button></div>
+  <p class="tleft">${c.toGive ? `<b>${eur(c.toGive)} gagnés !</b> Montre ça à Papa ou Maman 🎉` : nextPal ? `Encore <b>${nextPal.at - c.into} points</b> pour ${nextPal.e} ${esc(nextPal.t)}` : `Encore <b>${r.seuil - c.into} points</b> pour tes ${eur(r.euros)}`}</p>${lastM ? `<p class="malus">−${Math.abs(lastM.a)} points${lastM.why ? ' · ' + esc(lastM.why) : ''}</p>` : ''}</section>
   <section class="tlist">
+  ${showStart ? `<button class="startbtn${hwNow ? ' now' : ''}" data-a="lStart" data-p="${p}"><span class="se">🚀</span><span><b>Je commence !</b><small>${hwNow ? 'C’est l’heure des devoirs' : 'Lance-toi quand tu veux'}</small></span><i>+${r.start}</i></button>` : ''}
   <label class="htile${ph ? ' done' : ' blink'}">${J.camera}<span>Photo du journal<small>${ph ? 'Faite ✓ · touche pour la refaire' : 'Chaque jour en rentrant'}</small></span>${ph ? '<i class="hok">✓</i>' : '<i class="hc">📸</i>'}<input type="file" accept="image/*" capture="environment" class="phin" data-p="${p}" hidden></label>
   <button class="htile${th ? ' done' : ''}" data-a="${th ? 'noop' : 'theoDone'}" data-p="${p}">${J.calc}<span>Théorie de maths<small>${th ? 'Lue aujourd’hui ✓' : 'Relis-la, même 10 minutes'}</small></span>${th ? '<i class="hok">✓</i>' : `<i class="hc">+${r.theo}</i>`}</button>
   <div class="lbl lbig">${J.pen}Mes devoirs et leçons${open.length ? ` <b class="nb">${open.length}</b>` : ''}</div>
-  ${items.length ? items.map(t => `<button class="htile dv${t.done ? ' done' : ''}" data-a="${t.done ? 'noop' : 'lDone'}" data-id="${esc(t.id)}"><span class="sico">${subI(t.subj)}</span><span>${esc(t.subj)}<small>${esc(TYPN[devType(t)])}${t.what && t.what !== t.subj && t.what !== TYPN[devType(t)] ? ' · ' + esc(t.what) : ''} · ${t.done ? 'fait' : esc(devDue(t))}</small></span>${t.done ? '<i class="hok">✓</i>' : `<i class="hc">+${ptsFor(t, r)}</i>`}</button>`).join('') : '<p class="empty">Rien de noté. Fais la photo ou écris-les 👇</p>'}
+  ${items.length ? items.map(t => `<button class="htile dv${t.done ? ' done' : ''}" data-a="${t.done ? 'noop' : 'lDone'}" data-id="${esc(t.id)}"><span class="sico">${subI(t.subj)}</span><span>${esc(t.subj)}<small>${t.sess ? `Révision ${t.sess} · ${esc(t.steps[0].t)} · interro ${esc(fmtD(t.exam))}` : `${esc(TYPN[devType(t)])}${t.what && t.what !== t.subj && t.what !== TYPN[devType(t)] ? ' · ' + esc(t.what) : ''} · ${t.done ? 'fait' : esc(devDue(t))}`}</small></span>${t.done ? '<i class="hok">✓</i>' : `<i class="hc">+${ptsFor(t, r)}</i>`}</button>`).join('') : '<p class="empty">Rien de noté. Fais la photo ou écris-les 👇</p>'}
   <button class="addbig" data-a="lAdd" data-p="${p}">＋ Écrire un devoir ou une leçon</button>
   <div class="perfect${all ? ' on' : ''}">${J.star}<span>${all ? 'Journée parfaite ! Tu gères 🔥' : 'Photo + théorie + devoirs = journée parfaite'}</span></div>${gameCard(p)}</section>`;
   if (todo.length) h += `<section class="card"><h3>${hi(J.list)}À préparer</h3>${todo.map(t => taskRow(t, { noWho: true, noEv: true })).join('')}</section>`;
@@ -1070,8 +1089,11 @@ async function onClick(ev) {
     case 'habit': if (b.dataset.k === 'lect') { openLect(p); break; } { const h = HABITS.find(x => x.k === b.dataset.k); if (h && !S.tasks.some(t => isHab(t) && t.who === p && t.k === h.k && t.due === TODAY)) { const r0 = b.getBoundingClientRect(), c0 = coinsOf(p); act(() => { S.tasks.push({ id: uid(), kind: 'habit', who: p, k: h.k, due: TODAY, done: true, label: h.t }); }); const c1 = coinsOf(p); coinFly(r0.right - 50, r0.top + r0.height / 2, '+' + (c1.n - c0.n)); boom(r0.left + r0.width / 2, r0.top + r0.height / 2, timCheer(), c1.ready && !c0.ready); if (!(c1.ready && !c0.ready) && S.tasks.filter(t => isHab(t) && t.who === p && t.due === TODAY).length >= HABITS.length) setTimeout(() => boom(innerWidth / 2, innerHeight / 2.5, '🌟 Journée parfaite ! 🌟', true), 700);
       if (c1.ready && !c0.ready) setTimeout(() => openModal(`<div class="focus"><div class="bigstar won solo">${STAR}</div><h2>Tu as gagné le trésor !</h2><p class="fnext">${esc(c1.tr.t)}</p><p class="small">Va le montrer à Papa ou Maman 🎉</p><button class="gobtn" style="--pc:${PEOPLE[p].c}" data-a="close">Youpi !</button></div>`), 700); } break; }
     case 'noop': break;
-    case 'lDone': if (T && !T.done) { const [x, y] = centerOf(b), pts = ptsFor(T, cagRules(T.who)), w0 = cagOf(T.who).won, pf0 = perfectDay(T.who); act(() => { (T.steps || []).forEach(s => { if (!s.done) { s.done = true; s.at = TODAY; } }); T.done = true; T.doneAt = TODAY; }, cheer() + ' +' + pts + ' points'); gainFx(T.who, x, y, pts, w0, pf0); } break;
+    case 'lDone': if (T && !T.done) { const [x, y] = centerOf(b), pts = ptsFor(T, cagRules(T.who)), w0 = cagOf(T.who).won, pf0 = perfectDay(T.who), pk0 = palKeys(T.who); act(() => { (T.steps || []).forEach(s => { if (!s.done) { s.done = true; s.at = TODAY; } }); T.done = true; T.doneAt = TODAY; }, cheer() + ' +' + pts + ' points'); gainFx(T.who, x, y, pts, w0, pf0, pk0); } break;
     case 'lAdd': lAddSheet(p); break;
+    case 'lStart': if (!S.tasks.some(t => t.kind === 'start' && t.who === p && t.due === TODAY)) { const [x, y] = centerOf(b), c0 = cagOf(p), pk0 = palKeys(p), nx = S.tasks.filter(t => isDev(t) && t.who === p && !t.done && t.due <= addD(TODAY, 1)).sort(devUrg)[0]; act(() => { S.tasks.push({ id: uid(), kind: 'start', who: p, due: TODAY, done: true, label: 'Je commence' }); }, '🚀 C’est parti ! ' + (nx ? 'Commence par : ' + nx.subj : 'Commence par la théorie de maths')); gainFx(p, x, y, c0.r.start, c0.won, true, pk0); } break;
+    case 'palGiven': { const k2 = b.dataset.k; act(() => { S.settings.palGiven = Object.assign({}, S.settings.palGiven); S.settings.palGiven[p] = [...(S.settings.palGiven[p] || []), k2].slice(-30); }, 'Récompense donnée ✓'); break; }
+    case 'palSet': { const ps = palOf(p); openModal(`<h2>Récompenses en chemin · ${esc(p)}</h2><p class="small">Des petites récompenses gratuites avant les ${eur(cagRules(p).euros)}. ${esc(p)} les voit sur sa barre.</p><form class="f" data-f="pal" data-p="${p}">${ps.map(x => `<div class="row0"><label style="flex:0 0 70px">Emoji<input name="e${x.i}" value="${esc(x.e)}" maxlength="4"></label><label>À ${x.at} points<input name="t${x.i}" value="${esc(x.t)}" required></label></div>`).join('')}<p class="small">Idées gratuites : choisir le repas, se coucher 15 min plus tard, joker « pas de vaisselle », choisir la musique en voiture, soirée jeu de société, inviter un copain.</p><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break; }
     case 'game': playGame(p); break;
     case 'gameLock': toast('🔒 ' + gameHint(p)); blip(400, 250, .15, 'triangle', .1); break;
     case 'motSet': { const m = (S.settings.mot || {})[p] || {}; openModal(`<h2>💌 Mot du jour pour ${esc(p)}</h2><p class="small">Il s’affiche en haut de son écran aujourd’hui, à la place du message automatique. Valorise un effort, pas un résultat.</p><form class="f" data-f="mot" data-p="${p}"><label>Ton message<input name="t" maxlength="120" value="${m.d === TODAY ? esc(m.t) : ''}" placeholder="ex. Fière de toi pour ton contrôle de math 💪" required></label><div class="row"><button class="sbtn pri">Envoyer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break; }
@@ -1086,8 +1108,8 @@ async function onClick(ev) {
     case 'starGiven': { const c = coinsOf(p); act(() => { S.settings.tresorPaid = Object.assign({}, S.settings.tresorPaid, { [p]: c.won }); }, 'Trésor donné à ' + p + ' 🌟'); break; }
     case 'ktab': KTAB = p; render(); try { scrollTo(0, 0); } catch (e) {} { const mm = $('#main'); if (mm) { mm.classList.remove('enter'); void mm.offsetWidth; mm.classList.add('enter'); } } break;
     case 'hwTime': openModal(`<h2>${J.clock.replace('<svg ', '<svg class="h2i" ')}Ton heure des devoirs</h2><p class="small">À cette heure-là, l’app te rappelle de t’y mettre. Choisis-la avec Papa ou Maman.</p><form class="f" data-f="hw" data-p="${p}"><label>Heure<input type="time" name="t" value="${hwOf(p)}" required></label><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break;
-    case 'theoDone': if (!S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY)) { const [tx, ty] = centerOf(b), c0 = cagOf(p), pf0 = perfectDay(p); act(() => { S.tasks.push({ id: uid(), kind: 'theo', who: p, due: TODAY, done: true, label: 'Théorie de maths' }); }, cheer() + ' +' + c0.r.theo + ' points'); const c1 = cagOf(p);
-      if (p === 'Liam') { gainFx(p, tx, ty, c1.pts - c0.pts, c0.won, pf0); break; }
+    case 'theoDone': if (!S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY)) { const [tx, ty] = centerOf(b), c0 = cagOf(p), pf0 = perfectDay(p), pk0 = palKeys(p); act(() => { S.tasks.push({ id: uid(), kind: 'theo', who: p, due: TODAY, done: true, label: 'Théorie de maths' }); }, cheer() + ' +' + c0.r.theo + ' points'); const c1 = cagOf(p);
+      if (p === 'Liam') { gainFx(p, tx, ty, c1.pts - c0.pts, c0.won, pf0, pk0); break; }
       openModal(`<div class="focus" style="--pc:${PEOPLE[p].c}"><span class="sico big">${J.grade}</span><p class="small">Théorie du jour</p><h2>Bien joué !</h2><div class="chips2"><span class="xpchip">+${c1.pts - c0.pts} points</span></div>${c1.won > c0.won ? `<p class="lvup">${J.coin}<b>Tu as gagné ${eur(c1.r.euros)} !</b></p>` : ''}<button class="gobtn" data-a="close">Trop bien !</button></div>`); } break;
     case 'claim': { const q = questsOf(p).find(x => x.k === b.dataset.k); if (q && q.done && !q.got) { const z0 = progOf(p).zi, w0 = cagOf(p).won; act(() => { S.settings.claims = Object.assign({}, S.settings.claims); S.settings.claims[p] = Object.assign({}, S.settings.claims[p], { [q.k]: { pts: q.pts, t: q.t, d: TODAY } }); }); const z1 = progOf(p).zi, w1 = cagOf(p).won;
       openModal(`<div class="focus" style="--pc:${PEOPLE[p].c}"><span class="sico big">${J[q.i] || J.star}</span><p class="small">Quête réussie</p><h2>${esc(q.t)}</h2><div class="chips2"><span class="xpchip">+${q.pts} points</span></div>${w1 > w0 ? `<p class="lvup">${J.chest}<b>Tu as gagné ${eur(cagRules(p).euros)} !</b></p>`  : ''}<button class="gobtn" data-a="close">Trop bien !</button></div>`); } break; }
@@ -1285,17 +1307,18 @@ async function onSubmit(ev) {
   if (k === 'qa') { const p = cur(); if (!p) { const q = $('#qin'); if (q) q.focus(); return; } const snap = JSON.stringify(S); const r = addEvent(p); save(); closeModal(); if (r.task) { toast(`Tâche pour ${p.who || 'personne'} : ${p.title}`, snap); OV = {}; return; } toast(`${p.title} ajouté${r.n > 1 ? ' pour ' + r.n + ' semaines' : ''}${r.tk ? ' · ' + r.tk + ' tâche' + (r.tk > 1 ? 's' : '') + ' créée' + (r.tk > 1 ? 's' : '') : ''}`, snap); OV = {}; return; }
   if (k === 'dev') { const v = String(($('#devin') || {}).value || '').trim(); if (!v) { $('#devin')?.focus(); return; } const d = parseDev(v), who = f.dataset.p || 'Liam';
     const t = { id: uid(), kind: 'devoir', type: d.type, who, subj: d.subj, what: d.what, label: d.subj + (d.what && d.what !== d.subj ? ' : ' + d.what : ''), due: d.due, test: d.test, steps: d.steps.map(x => ({ t: x, done: false })), done: false, doneAt: null };
-    const snap = JSON.stringify(S); S.tasks.push(t); save(); closeModal(); toast(`${d.subj} noté ${devDue(t)}`, snap); return; }
+    const snap = JSON.stringify(S); if (t.type === 'test') S.tasks.push(...mkDevs(who, { type: 'test', subj: d.subj, what: d.what, due: d.due })); else S.tasks.push(t); save(); closeModal(); toast(`${d.subj} noté ${devDue(t)}`, snap); return; }
   if (k === 'hw') { const pp = f.dataset.p, t = String(fd.get('t') || ''); if (!/^\d{2}:\d{2}$/.test(t)) return; act(() => { S.settings.hw = Object.assign({}, S.settings.hw, { [pp]: t }); }, 'Heure des devoirs : ' + t.replace(':', 'h') + ' ⏰'); closeModal(); return; }
+  if (k === 'pal') { const pp = f.dataset.p, v = [0, 1, 2].map(i => ({ t: String(fd.get('t' + i) || '').trim(), e: String(fd.get('e' + i) || '').trim() })); act(() => { S.settings.pal = Object.assign({}, S.settings.pal, { [pp]: v }); }, 'Récompenses enregistrées 🎁'); closeModal(); return; }
   if (k === 'mot') { const pp = f.dataset.p, t = String(fd.get('t') || '').trim(); if (!t) return; act(() => { S.settings.mot = Object.assign({}, S.settings.mot, { [pp]: { t, d: TODAY, by: moi() } }); }, 'Message envoyé à ' + pp + ' 💌'); closeModal(); return; }
   if (k === 'malus') { const pp = f.dataset.p, a = Math.abs(Math.round(+fd.get('o') || +fd.get('a') || 0)), why = String(fd.get('why') || '').trim(); if (!a) return; act(() => { S.tasks.push({ id: uid(), kind: 'malus', who: pp, a, why, due: TODAY, by: moi(), done: true, label: 'Retrait' }); }, '−' + a + (pp === 'Tim' ? ' pièce' + (a > 1 ? 's' : '') : ' points') + ' pour ' + pp); closeModal(); return; }
-  if (k === 'ladd') { const pp = f.dataset.p, d = { type: fd.get('type'), subj: fd.get('subj'), what: String(fd.get('what') || '').trim(), due: fd.get('due') || fd.get('dd') }; if (!d.what) d.what = TYPN[d.type] || 'Devoir'; act(() => { S.tasks.push(mkDev(pp, d)); }, 'Noté ✓'); ding(1); if (fd.get('more')) { lAddSheet(pp); } else closeModal(); return; }
+  if (k === 'ladd') { const pp = f.dataset.p, d = { type: fd.get('type'), subj: fd.get('subj'), what: String(fd.get('what') || '').trim(), due: fd.get('due') || fd.get('dd') }; if (!d.what) d.what = TYPN[d.type] || 'Devoir'; act(() => { S.tasks.push(...mkDevs(pp, d)); }, 'Noté ✓'); ding(1); if (fd.get('more')) { lAddSheet(pp); } else closeModal(); return; }
   if (k === 'tresor') { const pp = f.dataset.p, t = String(fd.get('t') || '').trim(), n = Math.max(5, +fd.get('n') || 50); if (!t) return; act(() => { S.settings.tresor = Object.assign({}, S.settings.tresor, { [pp]: { t, n } }); }, 'Trésor enregistré 🌟'); closeModal(); return; }
   if (k === 'goal') { const pp = f.dataset.p, t = String(fd.get('t') || '').trim(), a = +fd.get('a') || 0; if (!t || !a) return; act(() => { S.settings.goal = Object.assign({}, S.settings.goal, { [pp]: { t, a } }); }, 'Objectif enregistré 🎯'); closeModal(); return; }
   if (k === 'note') { const pp = f.dataset.p, sc = +fd.get('score'), mx = +fd.get('max') || 20; if (isNaN(sc)) return; const subj = String(fd.get('subj')); const before = cagOf(pp).pts;
     act(() => { S.tasks.push({ id: uid(), kind: 'note', who: pp, subj, score: sc, max: mx, due: String(fd.get('d') || TODAY), done: true, label: `Note ${subj} ${sc}/${mx}` }); }); const g = cagOf(pp).pts - before; closeModal(); toast(g > 0 ? `Résultat ajouté : +${g} points pour ${pp} 🎉` : 'Résultat ajouté'); return; }
-  if (k === 'rules') { const pp = f.dataset.p, r = {}; ['ex', 'learn', 'test', 'theo', 'g60', 'g80', 'seuil', 'euros'].forEach(n => { const v = +fd.get(n); if (v >= 0 && fd.get(n) !== '') r[n] = v; }); act(() => { S.settings.cag = Object.assign({}, S.settings.cag, { [pp]: Object.assign({}, cagRules(pp), r) }); }, 'Règles enregistrées'); closeModal(); return; }
-  if (k === 'photo') { const add = []; PH_ITEMS.forEach((x, i) => { if (!fd.get('on' + i)) return; add.push(mkDev(PH_WHO, { subj: fd.get('subj' + i), what: fd.get('what' + i), type: fd.get('type' + i), due: fd.get('due' + i) })); });
+  if (k === 'rules') { const pp = f.dataset.p, r = {}; ['ex', 'learn', 'test', 'theo', 'start', 'g60', 'g80', 'seuil', 'euros'].forEach(n => { const v = +fd.get(n); if (v >= 0 && fd.get(n) !== '') r[n] = v; }); act(() => { S.settings.cag = Object.assign({}, S.settings.cag, { [pp]: Object.assign({}, cagRules(pp), r) }); }, 'Règles enregistrées'); closeModal(); return; }
+  if (k === 'photo') { const add = []; PH_ITEMS.forEach((x, i) => { if (!fd.get('on' + i)) return; add.push(...mkDevs(PH_WHO, { subj: fd.get('subj' + i), what: fd.get('what' + i), type: fd.get('type' + i), due: fd.get('due' + i) })); });
     if (!add.length) { closeModal(); return; } const snap = JSON.stringify(S); S.tasks.push(...add); save(); closeModal(); toast(`${add.length} devoir${add.length > 1 ? 's' : ''} ajouté${add.length > 1 ? 's' : ''} 📸`, snap); return; }
   if (k === 'devstep') { const v = String(fd.get('v') || '').trim(), t = S.tasks.find(x => x.id === id); if (!v || !t) return; act(() => { t.steps.push({ t: capF(v), done: false }); t.done = false; t.doneAt = null; }); devDetail(id); return; }
   if (k === 'ask') { const v = String(($('#askin') || {}).value || '').trim(); if (v) sendAsk(v); return; }
