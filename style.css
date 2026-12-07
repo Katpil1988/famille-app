@@ -623,3 +623,10 @@ body.liamv .gobtn{background:linear-gradient(135deg,#5B5BF7,#00B8D9)!important;b
 .countdown small{display:block;font-weight:800;font-size:13px;color:#B9AEFF;letter-spacing:.04em}
 .countdown b{display:block;font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums;font-weight:900;color:#FFD23F}
 .countdown.soon{background:linear-gradient(135deg,#FF4D6D,#FF8A00);animation:blinkt .8s ease-in-out infinite}.countdown.soon small{color:#fff}.countdown.soon b{color:#fff}
+.tim .road{margin-top:16px}.tmark{width:30px;height:30px;font-size:16px}
+.tpath{display:flex;justify-content:space-between;gap:4px;margin-top:12px}
+.tp{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tp i{font-style:normal;font-size:24px;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#fff;border:2px dashed #FFC983}
+.tp b{font-size:12px;font-weight:900;color:#C2410C}
+.tp.ok i{background:linear-gradient(135deg,#FFF3C4,#FFD23F);border:2px solid #FFB703;box-shadow:0 0 10px rgba(255,183,3,.7)}
+.tp.next i{animation:twinkle 1.3s ease-in-out infinite;border-style:solid;border-color:#FF8A00}
