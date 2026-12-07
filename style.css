@@ -618,3 +618,8 @@ body.liamv .gobtn{background:linear-gradient(135deg,#5B5BF7,#00B8D9)!important;b
 .pmark.ok{background:linear-gradient(135deg,#FFF3C4,#FFD23F);border:2px solid #FFB703;box-shadow:0 0 10px rgba(255,183,3,.7)}
 .cb i{filter:none;opacity:1;background:#fff;border:2px dashed #D6D3E8}
 .cb.ok i{border:0}
+.countdown{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:24px;background:linear-gradient(135deg,#1C1340,#3B2A7A);color:#fff;box-shadow:0 8px 20px rgba(28,19,64,.35)}
+.countdown .ce{font-size:44px;animation:wob 1s ease-in-out infinite}
+.countdown small{display:block;font-weight:800;font-size:13px;color:#B9AEFF;letter-spacing:.04em}
+.countdown b{display:block;font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums;font-weight:900;color:#FFD23F}
+.countdown.soon{background:linear-gradient(135deg,#FF4D6D,#FF8A00);animation:blinkt .8s ease-in-out infinite}.countdown.soon small{color:#fff}.countdown.soon b{color:#fff}
