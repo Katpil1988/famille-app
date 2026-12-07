@@ -408,11 +408,11 @@ const devType = t => t.type || (t.test ? 'test' : /le[çc]on|th[ée]orie|[ée]tu
 function cagRules(p) { S.settings.cag = S.settings.cag || {}; const r = Object.assign({}, CAGDEF, S.settings.cag[p] || {}); ['ex', 'learn', 'test', 'theo', 'start', 'g60', 'g80', 'seuil', 'euros'].forEach(k => { if (!(r[k] >= 0)) r[k] = CAGDEF[k]; }); if (!(r.seuil > 0)) r.seuil = CAGDEF.seuil; return r; }
 const ptsFor = (t, r) => t.pts > 0 ? t.pts : r[devType(t)];
 function cagOf(p) {
-  const r = cagRules(p), gains = S.tasks.filter(t => isDev(t) && t.who === p && t.done).map(t => ({ d: t.doneAt || t.due, w: `${TYPL[devType(t)]} · ${t.subj}`, a: ptsFor(t, r), i: devType(t) === 'test' ? 'book' : devType(t) === 'learn' ? 'grade' : 'pen' })).sort((a, b) => a.d < b.d ? 1 : -1);
-  S.tasks.filter(t => isTheo(t) && t.who === p).forEach(t => gains.push({ d: t.due, w: 'Relecture maths faite', a: r.theo, i: 'grade' }));
-  S.tasks.filter(t => isNote(t) && t.who === p).forEach(t => { const pc = t.score / t.max * 100, a = pc >= 80 ? r.g80 : pc >= 60 ? r.g60 : 0; if (a) gains.push({ d: t.due, w: `Contrôle ${t.subj} ${t.score}/${t.max}`, a, i: 'star' }); });
-  S.tasks.filter(t => t.kind === 'start' && t.who === p).forEach(t => gains.push({ d: t.due, w: 'Je me suis lancé', a: r.start, i: 'rocket' }));
-  S.tasks.filter(t => isMalus(t) && t.who === p).forEach(t => gains.push({ d: t.due, w: 'Retiré' + (t.why ? ' · ' + t.why : ''), a: -Math.abs(+t.a || 0), i: 'target' }));
+  const r = cagRules(p), gains = S.tasks.filter(t => isDev(t) && t.who === p && t.done && !t.z).map(t => ({ d: t.doneAt || t.due, w: `${TYPL[devType(t)]} · ${t.subj}`, a: ptsFor(t, r), i: devType(t) === 'test' ? 'book' : devType(t) === 'learn' ? 'grade' : 'pen' })).sort((a, b) => a.d < b.d ? 1 : -1);
+  S.tasks.filter(t => isTheo(t) && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Relecture maths faite', a: r.theo, i: 'grade' }));
+  S.tasks.filter(t => isNote(t) && t.who === p && !t.z).forEach(t => { const pc = t.score / t.max * 100, a = pc >= 80 ? r.g80 : pc >= 60 ? r.g60 : 0; if (a) gains.push({ d: t.due, w: `Contrôle ${t.subj} ${t.score}/${t.max}`, a, i: 'star' }); });
+  S.tasks.filter(t => t.kind === 'start' && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Je me suis lancé', a: r.start, i: 'rocket' }));
+  S.tasks.filter(t => isMalus(t) && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Retiré' + (t.why ? ' · ' + t.why : ''), a: -Math.abs(+t.a || 0), i: 'target' }));
   gains.sort((a, b) => a.d < b.d ? 1 : -1);
   const pts = Math.max(0, gains.reduce((x, g) => x + g.a, 0)), won = Math.floor(pts / r.seuil), paidRaw = (S.settings.paid || {})[p] || 0, paid = Math.min(won, paidRaw);
   const into = won >= paidRaw ? pts % r.seuil : Math.max(0, pts - paidRaw * r.seuil);
@@ -447,7 +447,7 @@ function goalModal(p) {
 function cagParent(k) {
   const c = cagOf(k), ph = lastPhoto(k);
   return `${ph ? `<button class="phthumb${ph.due === TODAY ? '' : ' old'}" data-a="phView" data-id="${esc(ph.id)}"><img src="${ph.img}" alt="Journal de classe"><span><b>${ph.due === TODAY ? 'Photo du journal · aujourd’hui ✓' : 'Pas de photo aujourd’hui'}</b><small>${ph.due === TODAY ? 'Touche pour agrandir' : 'Dernière : ' + esc(fmtD(ph.due))}</small></span></button>` : '<p class="small wtx">Pas encore de photo du journal.</p>'}${S.tasks.some(t => isTheo(t) && t.who === k && t.due === TODAY) ? '<p class="small okx">✓ Relecture maths faite aujourd’hui</p>' : '<p class="small wtx">Relecture maths pas encore faite</p>'}` + `<div class="row2 sub"><span class="lbl">${J.coin}Points</span><b class="cagmini">${c.into} / ${c.r.seuil}${c.toGive ? ' · ' + eur(c.toGive) + ' à donner' : ''}</b></div>
-  <div class="row0 wrapr"><button class="sbtn sm" data-a="noteAdd" data-p="${k}">${J.star}Résultat de contrôle</button>${c.toGive ? `<button class="sbtn sm pri" data-a="cagPaid" data-p="${k}">J’ai donné ${eur(c.toGive)}</button>` : ''}${palOf(k).filter(x => x.ok && !x.given).map(x => `<button class="sbtn sm pri" data-a="palGiven" data-p="${k}" data-k="${x.key}">${x.e} ${esc(x.t)} · donné ✓</button>`).join('')}<button class="sbtn sm" data-a="motSet" data-p="${k}">💌 Mot du jour</button><button class="sbtn sm" data-a="hwTime" data-p="${k}">⏰ Devoirs à ${hwOf(k).replace(':', 'h')}</button><button class="sbtn sm" data-a="palSet" data-p="${k}">🎁 Récompenses</button><button class="sbtn sm" data-a="malus" data-p="${k}">− Retirer des points</button><button class="sbtn sm" data-a="cagRules" data-p="${k}">Règles</button></div>`;
+  <div class="row0 wrapr"><button class="sbtn sm" data-a="noteAdd" data-p="${k}">${J.star}Résultat de contrôle</button>${c.toGive ? `<button class="sbtn sm pri" data-a="cagPaid" data-p="${k}">J’ai donné ${eur(c.toGive)}</button>` : ''}${palOf(k).filter(x => x.ok && !x.given).map(x => `<button class="sbtn sm pri" data-a="palGiven" data-p="${k}" data-k="${x.key}">${x.e} ${esc(x.t)} · donné ✓</button>`).join('')}<button class="sbtn sm" data-a="motSet" data-p="${k}">💌 Mot du jour</button><button class="sbtn sm" data-a="hwTime" data-p="${k}">⏰ Devoirs à ${hwOf(k).replace(':', 'h')}</button><button class="sbtn sm" data-a="palSet" data-p="${k}">🎁 Récompenses</button><button class="sbtn sm" data-a="malus" data-p="${k}">− Retirer des points</button><button class="sbtn sm" data-a="zeroAsk" data-p="${k}">↺ Remettre à 0</button><button class="sbtn sm" data-a="cagRules" data-p="${k}">Règles</button></div>`;
 }
 function rulesModal(k) {
   const r = cagRules(k), f = (n, l, st) => `<label>${l}<input name="${n}" type="number" inputmode="numeric" min="0" step="${st || 1}" value="${r[n]}"></label>`;
@@ -686,10 +686,10 @@ const HABITS = [{ k: 'lect', t: 'Ma lecture du jour', i: 'bookr', c: 3 }, { k: '
 const habsFor = d => HABITS.filter(h => !h.days || h.days.includes(pISO(d).getDay()));
 const isHab = t => t.kind === 'habit';
 function coinsOf(p) {
-  const recs = S.tasks.filter(t => isHab(t) && t.who === p), days = {};
+  const recs = S.tasks.filter(t => isHab(t) && t.who === p && !t.z), days = {};
   let n = 0; recs.forEach(t => { const h = HABITS.find(x => x.k === t.k); if (h) { n += h.c; days[t.due] = (days[t.due] || 0) + 1; } });
   Object.entries(days).forEach(([d, v]) => { if (v >= habsFor(d).length) n += 3; });
-  const mal = S.tasks.filter(t => isMalus(t) && t.who === p); mal.forEach(t => { n -= Math.abs(+t.a || 0); }); n = Math.max(0, n);
+  const mal = S.tasks.filter(t => isMalus(t) && t.who === p && !t.z); mal.forEach(t => { n -= Math.abs(+t.a || 0); }); n = Math.max(0, n);
   const tr = Object.assign({ t: 'Une surprise', n: 50 }, ((S.settings.tresor || {})[p]) || {}), won = Math.floor(n / tr.n), paid = ((S.settings.tresorPaid || {})[p]) || 0;
   const last = mal.filter(t => diffD(t.due, TODAY) <= 2).sort((a, b) => a.due < b.due ? 1 : -1)[0] || null;
   return { n, tr, won, paid, ready: won > paid, into: won > paid ? tr.n : Math.max(0, n - paid * tr.n), last };
@@ -728,7 +728,7 @@ function coinFly(x, y, txt) {
 function timParent(k) {
   const c = coinsOf(k);
   return `<div class="row2 sub"><span class="lbl">${COIN.replace('<svg ', '<svg width="20" height="20" ')}Pièces</span><b class="cagmini">${c.into} / ${c.tr.n} · ${esc(c.tr.t)}</b></div>
-  <div class="row0 wrapr">${c.ready ? `<button class="sbtn sm pri" data-a="starGiven" data-p="${k}">J’ai donné le trésor</button>` : ''}<button class="sbtn sm" data-a="malus" data-p="${k}">− Retirer des pièces</button><button class="sbtn sm" data-a="starSet" data-p="${k}">Choisir le trésor</button></div>`;
+  <div class="row0 wrapr">${c.ready ? `<button class="sbtn sm pri" data-a="starGiven" data-p="${k}">J’ai donné le trésor</button>` : ''}<button class="sbtn sm" data-a="malus" data-p="${k}">− Retirer des pièces</button><button class="sbtn sm" data-a="zeroAsk" data-p="${k}">↺ Remettre à 0</button><button class="sbtn sm" data-a="starSet" data-p="${k}">Choisir le trésor</button></div>`;
 }
 function vKid(p) { return p === 'Tim' ? vTim(p) : vLiam(p); }
 function heroLite(p) {
@@ -1100,6 +1100,8 @@ async function onClick(ev) {
     case 'noop': break;
     case 'lDone': if (T && !T.done) { const [x, y] = centerOf(b), pts = ptsFor(T, cagRules(T.who)), w0 = cagOf(T.who).won, pf0 = perfectDay(T.who), pk0 = palKeys(T.who); act(() => { (T.steps || []).forEach(s => { if (!s.done) { s.done = true; s.at = TODAY; } }); T.done = true; T.doneAt = TODAY; }, cheer() + ' +' + pts + ' points'); gainFx(T.who, x, y, pts, w0, pf0, pk0); } break;
     case 'lAdd': lAddSheet(p); break;
+    case 'zeroAsk': openModal(`<h2>Remettre à 0 · ${esc(p)}</h2><p class="small">${p === 'Tim' ? 'Ses pièces' : 'Ses points et ses récompenses en cours'} repartent de zéro. Les devoirs à faire restent. Tu pourras annuler juste après.</p><div class="row"><button class="sbtn pri" data-a="zero" data-p="${p}">Remettre à 0</button><button class="sbtn" data-a="close">Annuler</button></div>`); break;
+    case 'zero': act(() => { S.tasks.forEach(t => { if (t.who === p && ((isDev(t) && t.done) || ['theo', 'note', 'start', 'malus', 'habit'].includes(t.kind))) t.z = true; }); ['paid', 'tresorPaid'].forEach(k2 => { S.settings[k2] = Object.assign({}, S.settings[k2], { [p]: 0 }); }); S.settings.palGiven = Object.assign({}, S.settings.palGiven, { [p]: [] }); }, 'Compteur de ' + p + ' remis à 0'); closeModal(); break;
     case 'lTodo': if (T && !T.done) { const [x, y] = centerOf(b); act(() => { T.done = true; }); boom(x, y, timCheer()); } break;
     case 'kidPush': try { await Store.enablePush(); try { localStorage.setItem('famille-push', '1'); } catch (e) {} boom(innerWidth / 2, innerHeight / 3, '🔔 Rappels activés !', true); render(); } catch (e) { toast(String(e.message || e)); } break;
     case 'lStart': if (!S.tasks.some(t => t.kind === 'start' && t.who === p && t.due === TODAY)) { const [x, y] = centerOf(b), c0 = cagOf(p), pk0 = palKeys(p), nx = S.tasks.filter(t => isDev(t) && t.who === p && !t.done && t.due <= addD(TODAY, 1)).sort(devUrg)[0]; act(() => { S.tasks.push({ id: uid(), kind: 'start', who: p, due: TODAY, done: true, label: 'Je commence' }); }, '🚀 C’est parti ! ' + (nx ? 'Commence par : ' + nx.subj : 'Commence par ta relecture maths')); gainFx(p, x, y, c0.r.start, c0.won, true, pk0); } break;
