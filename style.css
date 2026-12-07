@@ -630,3 +630,4 @@ body.liamv .gobtn{background:linear-gradient(135deg,#5B5BF7,#00B8D9)!important;b
 .tp b{font-size:12px;font-weight:900;color:#C2410C}
 .tp.ok i{background:linear-gradient(135deg,#FFF3C4,#FFD23F);border:2px solid #FFB703;box-shadow:0 0 10px rgba(255,183,3,.7)}
 .tp.next i{animation:twinkle 1.3s ease-in-out infinite;border-style:solid;border-color:#FF8A00}
+.hwrow{display:flex;align-items:center;justify-content:space-between;gap:10px;text-transform:capitalize}.hwrow input{max-width:140px}
