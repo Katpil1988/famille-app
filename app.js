@@ -694,7 +694,7 @@ function vTim(p) {
   <div class="road"><div class="rbar"><i style="width:${pc}%"></i><span class="rcoin" style="left:${pc}%">${COIN}</span></div><button class="bigstar${c.ready ? ' won' : ''}" data-a="starInfo" data-p="${p}" aria-label="Le trésor">${STAR}</button></div>
   <p class="tleft">${c.ready ? '<b>Tu as gagné le trésor !</b> Va voir Papa ou Maman 🎉' : `Encore <b>${c.tr.n - c.into} pièces</b> pour l’étoile : ${esc(c.tr.t)}`}</p>${c.last ? `<p class="malus">−${Math.abs(c.last.a)} pièce${Math.abs(c.last.a) > 1 ? 's' : ''}${c.last.why ? ' · ' + esc(c.last.why) : ''}</p>` : ''}</section>
   <section class="tlist">${HABITS.map(h => { const d = today.includes(h.k); return `<button class="htile${d ? ' done' : ''}" data-a="${d ? 'noop' : 'habit'}" data-p="${p}" data-k="${h.k}">${J[h.i]}<span>${esc(h.t)}</span>${d ? '<i class="hok">✓</i>' : `<i class="hc">+${h.c} ${COIN}</i>`}</button>`; }).join('')}
-  <div class="perfect${all ? ' on' : ''}">${J.star}<span>${all ? 'Journée parfaite ! +3 pièces bonus' : 'Fais les ' + HABITS.length + ' pour gagner +3 pièces bonus'}</span></div></section>`;
+  <div class="perfect${all ? ' on' : ''}">${J.star}<span>${all ? 'Journée parfaite ! +3 pièces bonus' : 'Fais les ' + HABITS.length + ' pour gagner +3 pièces bonus'}</span></div>${gameCard(p)}</section>`;
 }
 
 /* ---------- Lecture du jour (Tim) ---------- */
@@ -781,6 +781,54 @@ function motCard(p) {
   const m = (S.settings.mot || {})[p], own = m && m.d === TODAY && m.t, k = Math.floor((pISO(TODAY) - new Date(2026, 0, 1)) / 864e5) % MOTS.length, [e, t] = MOTS[(k + MOTS.length) % MOTS.length];
   return `<section class="mot">${own ? `<span class="me">💌</span><span><small>Mot de ${esc(m.by || 'Maman')}</small><b>${esc(m.t)}</b></span>` : `<span class="me">${e}</span><span><small>Message du jour</small><b>${t}</b></span>`}</section>`;
 }
+
+/* ---------- Jeu du jour (récompense, ne rapporte pas de points) ---------- */
+const GAMES = [{ k: 'bulles', t: 'Papier bulle', e: '🫧', d: 'Éclate un max de bulles en 20 secondes' }, { k: 'taupe', t: 'Tape la taupe', e: '🐹', d: 'Tape les taupes… mais pas le chat !' }, { k: 'ballons', t: 'Ballons fous', e: '🎈', d: 'Éclate les ballons avant qu’ils s’envolent' }];
+const gameOfDay = () => GAMES[((Math.floor((pISO(TODAY) - new Date(2026, 0, 1)) / 864e5)) % GAMES.length + GAMES.length) % GAMES.length];
+const gameOpen = p => p === 'Tim' ? ['dev', 'lect'].every(k => S.tasks.some(t => isHab(t) && t.who === p && t.k === k && t.due === TODAY)) : photoToday(p) && S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY);
+const gameHint = p => p === 'Tim' ? 'Fais tes devoirs et ta lecture pour le débloquer' : 'Fais la photo et la théorie de maths pour le débloquer';
+const bestOf = (p, k) => { try { return +localStorage.getItem('famille-best-' + p + '-' + k) || 0; } catch (e) { return 0; } };
+function gameCard(p) {
+  const g = gameOfDay(), ok = gameOpen(p), best = bestOf(p, g.k);
+  return `<button class="gcard${ok ? ' on' : ''}" data-a="${ok ? 'game' : 'gameLock'}" data-p="${p}"><span class="ge">${ok ? g.e : '🔒'}</span><span class="gtx"><small>🎮 Jeu du jour</small><b>${g.t}</b><small>${ok ? (best ? 'Ton record : ' + best : g.d) : gameHint(p)}</small></span>${ok ? '<i class="gplay">▶</i>' : ''}</button>`;
+}
+function blip(f1, f2, d, type, vol) {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + .005, o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02); } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function playGame(p) {
+  const g = gameOfDay(), ov = document.createElement('div');
+  ov.className = 'gov g-' + g.k; ov.style.setProperty('--pc', PEOPLE[p].c);
+  ov.innerHTML = `<div class="ghead"><span class="gsc">${g.e} <b id="gsc">0</b></span><span class="gtm">⏱ <b id="gtm">20</b></span><button class="gx" aria-label="Quitter">✕</button></div><div class="garea" id="garea"></div>`;
+  document.body.appendChild(ov);
+  const area = ov.querySelector('#garea'), scEl = ov.querySelector('#gsc'), tmEl = ov.querySelector('#gtm');
+  let sc = 0, tl = 20, alive = true, sp = null, ti = null;
+  const add = n => { sc = Math.max(0, sc + n); scEl.textContent = sc; scEl.classList.remove('bump'); void scEl.offsetWidth; scEl.classList.add('bump'); };
+  const stop = () => { alive = false; clearInterval(ti); clearInterval(sp); };
+  const end = () => {
+    if (!alive) return; stop();
+    const best = bestOf(p, g.k), rec = sc > best; if (rec) try { localStorage.setItem('famille-best-' + p + '-' + g.k, sc); } catch (e) {}
+    area.innerHTML = `<div class="gend"><div class="gbig">${rec ? '🏆' : sc >= best * .7 ? '😄' : '🙃'}</div><h2>${sc} point${sc > 1 ? 's' : ''} !</h2><p>${rec ? 'Nouveau record !' : 'Ton record : ' + best}</p><button class="gobtn" data-gq="1">Trop bien !</button><button class="sbtn wide" data-gr="1">Rejouer</button></div>`;
+    if (rec) boom(innerWidth / 2, innerHeight / 3, '🏆 Record !', true); else ding(2);
+  };
+  ov.addEventListener('click', e => { if (e.target.closest('.gx') || e.target.closest('[data-gq]')) { stop(); ov.remove(); } else if (e.target.closest('[data-gr]')) { ov.remove(); playGame(p); } });
+  const hit = (el, txt) => { const r = el.getBoundingClientRect(), f = document.createElement('div'); f.className = 'gfx'; f.textContent = txt; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 700); };
+  if (g.k === 'bulles') {
+    const fill = () => { area.innerHTML = '<div class="bwrap">' + Array.from({ length: 35 }, () => '<i class="bub" data-g="b"></i>').join('') + '</div>'; };
+    fill();
+    area.addEventListener('pointerdown', e => { const b = e.target.closest('.bub'); if (!b || !alive || b.classList.contains('pop')) return; b.classList.add('pop'); add(1); blip(900 + Math.random() * 500, 120, .07, 'triangle', .25); buzz(8); if (!area.querySelector('.bub:not(.pop)')) { blip(500, 1500, .25, 'sine'); add(5); hit(area.querySelector('.bwrap'), '+5 🎉'); setTimeout(() => alive && fill(), 250); } });
+  } else if (g.k === 'taupe') {
+    area.innerHTML = '<div class="holes">' + Array.from({ length: 9 }, (x, i) => `<div class="hole" data-i="${i}"><span class="mole"></span></div>`).join('') + '</div>';
+    const holes = [...area.querySelectorAll('.hole')];
+    sp = setInterval(() => { if (!alive) return; const free = holes.filter(h => !h.classList.contains('up')); if (!free.length) return; const h = free[Math.floor(Math.random() * free.length)], cat = Math.random() < .22; h.dataset.c = cat ? '1' : ''; h.firstChild.textContent = cat ? '🐱' : '🐹'; h.classList.add('up'); const sp0 = h.dataset.t = Date.now(); setTimeout(() => { if (h.dataset.t == sp0) h.classList.remove('up', 'hit'); }, Math.max(600, 1100 - sc * 15)); }, 520);
+    area.addEventListener('pointerdown', e => { const h = e.target.closest('.hole'); if (!h || !alive || !h.classList.contains('up') || h.classList.contains('hit')) return; h.classList.add('hit'); if (h.dataset.c) { h.firstChild.textContent = '😾'; add(-3); blip(300, 90, .3, 'sawtooth', .12); buzz([40, 40, 40]); hit(h, 'Miaou ! −3'); } else { h.firstChild.textContent = '😵'; add(1); blip(700, 200, .12, 'square', .1); buzz(15); hit(h, ['Bonk !', 'Paf !', 'Boing !', 'Ouille !'][Math.floor(Math.random() * 4)]); } h.dataset.t = Date.now(); setTimeout(() => h.classList.remove('up', 'hit'), 350); });
+  } else {
+    const COLS = ['#FF4D6D', '#FFB703', '#2EC5F0', '#8B5CF6', '#2BC48A', '#FF6FB5'];
+    sp = setInterval(() => { if (!alive) return; const b = document.createElement('div'), gold = Math.random() < .08; b.className = 'bal' + (gold ? ' gold' : ''); b.style.left = (5 + Math.random() * 78) + '%'; b.style.setProperty('--c', gold ? '#FFD23F' : COLS[Math.floor(Math.random() * COLS.length)]); b.style.animationDuration = (4.8 - Math.min(1.8, sc * .03) + Math.random()) + 's'; b.innerHTML = gold ? '<span>⭐</span>' : ['😜', '🤪', '😝', '🥸', '😛', '🤡'][Math.floor(Math.random() * 6)].replace(/.*/, m => '<span>' + m + '</span>'); b.addEventListener('animationend', () => b.remove()); area.appendChild(b); }, 430);
+    area.addEventListener('pointerdown', e => { const b = e.target.closest('.bal'); if (!b || !alive || b.classList.contains('pop')) return; const gold = b.classList.contains('gold'); b.classList.add('pop'); add(gold ? 5 : 1); blip(gold ? 1200 : 600, gold ? 2400 : 80, gold ? .3 : .09, gold ? 'sine' : 'square', .14); buzz(gold ? [20, 30, 20] : 12); hit(b, gold ? '+5 ⭐' : 'POP !'); setTimeout(() => b.remove(), 180); });
+  }
+  ti = setInterval(() => { tl--; tmEl.textContent = tl; if (tl <= 5) tmEl.parentNode.classList.add('hurry'); if (tl <= 0) end(); }, 1000);
+}
 function vLiam(p) {
   const c = cagOf(p), r = c.r, pc = Math.min(100, Math.round(c.into / r.seuil * 100)), near = r.seuil - c.into <= 60;
   const ph = photoToday(p), th = S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY);
@@ -798,7 +846,7 @@ function vLiam(p) {
   <div class="lbl lbig">${J.pen}Mes devoirs et leçons${open.length ? ` <b class="nb">${open.length}</b>` : ''}</div>
   ${items.length ? items.map(t => `<button class="htile dv${t.done ? ' done' : ''}" data-a="${t.done ? 'noop' : 'lDone'}" data-id="${esc(t.id)}"><span class="sico">${subI(t.subj)}</span><span>${esc(t.subj)}<small>${esc(TYPN[devType(t)])}${t.what && t.what !== t.subj && t.what !== TYPN[devType(t)] ? ' · ' + esc(t.what) : ''} · ${t.done ? 'fait' : esc(devDue(t))}</small></span>${t.done ? '<i class="hok">✓</i>' : `<i class="hc">+${ptsFor(t, r)}</i>`}</button>`).join('') : '<p class="empty">Rien de noté. Fais la photo ou écris-les 👇</p>'}
   <button class="addbig" data-a="lAdd" data-p="${p}">＋ Écrire un devoir ou une leçon</button>
-  <div class="perfect${all ? ' on' : ''}">${J.star}<span>${all ? 'Journée parfaite ! Tu gères 🔥' : 'Photo + théorie + devoirs = journée parfaite'}</span></div></section>`;
+  <div class="perfect${all ? ' on' : ''}">${J.star}<span>${all ? 'Journée parfaite ! Tu gères 🔥' : 'Photo + théorie + devoirs = journée parfaite'}</span></div>${gameCard(p)}</section>`;
   if (todo.length) h += `<section class="card"><h3>${hi(J.list)}À préparer</h3>${todo.map(t => taskRow(t, { noWho: true, noEv: true })).join('')}</section>`;
   if (c.gains.length) h += `<section class="card"><h3>${hi(J.coin)}Mes derniers points</h3>${c.gains.slice(0, 5).map(x => `<div class="gain${x.a < 0 ? ' neg' : ''}">${J[x.i] || J.star}<span>${esc(x.w)}<small>${esc(fmtD(x.d))}</small></span><b>${x.a > 0 ? '+' : ''}${x.a} pts</b></div>`).join('')}</section>`;
   return h;
@@ -1024,6 +1072,8 @@ async function onClick(ev) {
     case 'noop': break;
     case 'lDone': if (T && !T.done) { const [x, y] = centerOf(b), pts = ptsFor(T, cagRules(T.who)), w0 = cagOf(T.who).won, pf0 = perfectDay(T.who); act(() => { (T.steps || []).forEach(s => { if (!s.done) { s.done = true; s.at = TODAY; } }); T.done = true; T.doneAt = TODAY; }, cheer() + ' +' + pts + ' points'); gainFx(T.who, x, y, pts, w0, pf0); } break;
     case 'lAdd': lAddSheet(p); break;
+    case 'game': playGame(p); break;
+    case 'gameLock': toast('🔒 ' + gameHint(p)); blip(400, 250, .15, 'triangle', .1); break;
     case 'motSet': { const m = (S.settings.mot || {})[p] || {}; openModal(`<h2>💌 Mot du jour pour ${esc(p)}</h2><p class="small">Il s’affiche en haut de son écran aujourd’hui, à la place du message automatique. Valorise un effort, pas un résultat.</p><form class="f" data-f="mot" data-p="${p}"><label>Ton message<input name="t" maxlength="120" value="${m.d === TODAY ? esc(m.t) : ''}" placeholder="ex. Fière de toi pour ton contrôle de math 💪" required></label><div class="row"><button class="sbtn pri">Envoyer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break; }
     case 'malus': malusModal(p); break;
     case 'phView': { const ph = S.tasks.find(t => t.id === id); if (ph) openModal(`<h2>Journal de classe · ${esc(ph.who)}</h2><p class="small">${esc(fmtDL(ph.due))}</p><img class="phbig" src="${ph.img}" alt="Journal de classe"><div class="row"><button class="sbtn" data-a="close">Fermer</button></div>`); break; }
