@@ -679,3 +679,18 @@ body.liamv .gobtn{background:linear-gradient(135deg,#5B5BF7,#00B8D9)!important;b
 .tqg button.e{background:rgba(0,0,0,.2);box-shadow:none}
 
 .lhead b span,.lopt span,.ltext span{display:inline}
+
+/* ---------- Liam : congé du vendredi et agenda ---------- */
+.rest{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#FFE9A8,#FFD1E8);color:#3a2a00}
+.rest .re{font-size:44px}.rest span{display:grid;gap:4px}.rest b{font-size:22px}.rest small{font-size:15px}
+.lcal .cnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.lcal .cnav h3{margin:0}
+.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cgrid .ch{text-align:center;font-size:12px;font-weight:800;color:var(--mute);padding:4px 0}
+.cd{aspect-ratio:1;border:0;border-radius:12px;background:var(--soft,rgba(0,0,0,.04));color:var(--ink);display:grid;place-items:center;align-content:center;gap:2px;padding:0;font:inherit}
+.cd.e{background:none}.cd b{font-size:15px}.cd i{display:flex;gap:2px;min-height:6px}
+.cd.off{opacity:.55}.cd.td{outline:2px solid var(--pc)}.cd.on{background:var(--pc);color:#fff}
+u.de,u.dv{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pc,#0b8a63);text-decoration:none}
+u.dv{background:#F59E0B}.cd.on u.de{background:#fff}
+.clegend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin:10px 0 0}.clegend span{display:flex;gap:5px;align-items:center}
+.lev{position:relative}.xbtn{margin-left:auto;border:0;background:none;color:var(--mute);font-size:18px;width:40px;height:40px;border-radius:50%;flex:none}
+body.liamv #main{padding-bottom:120px}
