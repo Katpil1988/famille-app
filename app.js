@@ -941,7 +941,9 @@ const GAMES = [
   { k: 'serpent', t: 'Ver gourmand', e: '🐛', d: 'Mange les pommes sans te mordre la queue', time: 0 },
   { k: 'morpion', t: 'Morpion', e: '❌', d: 'Aligne 3 croix avant l’ordinateur', time: 60 },
   { k: 'taquin', t: 'Taquin', e: '🧩', d: 'Remets les nombres dans l’ordre', time: 90 }];
-const gameOfDay = () => GAMES[((Math.floor((pISO(TODAY) - new Date(2026, 0, 1)) / 864e5)) % GAMES.length + GAMES.length) % GAMES.length];
+/* Jeu imposé pour certains jours (sinon un jeu différent chaque jour) */
+const GAMEFIX = { '2026-12-14': 'blocs' };
+const gameOfDay = () => (GAMEFIX[TODAY] && GAMES.find(g => g.k === GAMEFIX[TODAY])) || GAMES[((Math.floor((pISO(TODAY) - new Date(2026, 0, 1)) / 864e5)) % GAMES.length + GAMES.length) % GAMES.length];
 const gameOpen = p => isOff(p) || (p === 'Tim' ? ['dev', 'lect'].every(k => S.tasks.some(t => isHab(t) && t.who === p && t.k === k && t.due === TODAY && !t.z)) : photoToday(p) && S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY && !t.z));
 const gameHint = p => p === 'Tim' ? 'Fais tes devoirs et ta lecture pour le débloquer' : 'Fais la photo et la relecture maths pour le débloquer';
 const bestOf = (p, k) => { try { return +localStorage.getItem('famille-best-' + p + '-' + k) || 0; } catch (e) { return 0; } };
