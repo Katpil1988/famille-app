@@ -303,13 +303,17 @@ const live = t => !t.ev || !EV[t.ev] || EV[t.ev].date >= TODAY;
 const hi = i => `<span class="hico st">${i}</span>`;
 const CATI = { boulot: 'brief', sportA: 'ball', sportE: 'ball', ecole: 'book', medical: 'health', coiffeur: 'scis', amis: 'home', annivF: 'gift', annivC: 'gift' };
 const catI = c => J[CATI[c] || 'cal'] || J.cal;
-const SUBI = { Maths: 'calc', Français: 'chat', Néerlandais: 'chat', Anglais: 'chat', Allemand: 'chat', Latin: 'chat', Sciences: 'flask', Histoire: 'clock', Géo: 'globe', 'Éduc. physique': 'ball' };
-const subI = s => J[SUBI[s] || 'pen'];
+const SUBI = { Maths: 'calc', Français: 'sfr', Néerlandais: 'snl', Anglais: 'chat', Allemand: 'chat', Latin: 'chat', Sciences: 'flask', 'Histoire/Géo': 'globe', Religion: 'srel', 'Éduc. physique': 'ball' };
+const subN = s => s === 'Histoire' || s === 'Géo' ? 'Histoire/Géo' : s;
+const subI = s => J[SUBI[subN(s)] || 'pen'];
 
 /* ---------- Icônes « stickers » en couleur ---------- */
 const stk = (c, g) => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="${c}"/>${g}</svg>`;
 const W = 'fill="#fff"', SW = w => `fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 const J = {
+  sfr: stk('#EF476F', '<text x="20" y="27" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="19" fill="#fff">Aa</text>'),
+  snl: stk('#FF8C1A', '<rect x="9" y="11" width="22" height="6" rx="1.5" fill="#C8102E"/><rect x="9" y="17" width="22" height="6" fill="#fff"/><rect x="9" y="23" width="22" height="6" rx="1.5" fill="#1E4FA8"/><text x="20" y="36.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="6.5" fill="#fff">NL</text>'),
+  srel: stk('#9B5DE5', '<path d="M20 30s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z" fill="#fff"/><path d="M20 8v5M17.5 10.5h5" stroke="#FFE066" stroke-width="2" stroke-linecap="round"/>'),
   ball: stk('#FF7A2F', '<circle cx="20" cy="20" r="11" fill="#FFD0A8" stroke="#8A3A00" stroke-width="1.8"/><path d="M9 20h22M20 9v22M12.5 12.5c4 3.5 4 11.5 0 15M27.5 12.5c-4 3.5-4 11.5 0 15" fill="none" stroke="#8A3A00" stroke-width="1.8"/>'),
   book: stk('#4C7BF4', '<path d="M9 13c4.5-1.5 8-1 11 1.5V30c-3-2.4-6.5-3-11-1.5z" fill="#fff"/><path d="M31 13c-4.5-1.5-8-1-11 1.5V30c3-2.4 6.5-3 11-1.5z" fill="#DCE6FF"/>'),
   health: stk('#FF5A6E', '<path d="M20 31s-11-6.4-11-13.6A5.6 5.6 0 0 1 20 14a5.6 5.6 0 0 1 11 3.4C31 24.6 20 31 20 31z" fill="#fff"/><path d="M18.5 16.5h3v3.5H25v3h-3.5v3.5h-3V23H15v-3h3.5z" fill="#FF5A6E"/>'),
@@ -347,7 +351,7 @@ const J = {
   rocket: stk('#3A86FF', '<path d="M20 8c5 3 7 9 5.5 15h-11C13 17 15 11 20 8z" fill="#fff"/><circle cx="20" cy="16" r="2.6" fill="#3A86FF"/><path d="M14.5 21l-4 4.5 4.5.5zM25.5 21l4 4.5-4.5.5z" fill="#FF5FA2"/><path d="M17.5 24h5l-1 5h-3z" fill="#FFB703"/>')
 };
 /* ---------- Devoirs ---------- */
-const SUBJ = [['Maths', /\bmath/i], ['Français', /fran[çc]ais|dict[ée]e|r[ée]daction|conjugaison|grammaire|orthographe/i], ['Néerlandais', /n[ée]erlandais|\bndl\b|flamand/i], ['Anglais', /anglais/i], ['Allemand', /allemand/i], ['Sciences', /scien|\bbio|physique|chimie/i], ['Histoire', /histoire/i], ['Géo', /g[ée]o/i], ['Latin', /latin/i], ['Religion', /religion|morale|philo/i], ['Éduc. physique', /\bgym|[ée]duc\S* phys|piscine/i]];
+const SUBJ = [['Maths', /\bmath/i], ['Français', /fran[çc]ais|dict[ée]e|r[ée]daction|conjugaison|grammaire|orthographe/i], ['Néerlandais', /n[ée]erlandais|\bndl\b|flamand/i], ['Anglais', /anglais/i], ['Allemand', /allemand/i], ['Sciences', /scien|\bbio|physique|chimie/i], ['Histoire/Géo', /histoire|g[ée]o(graphie)?\b/i], ['Latin', /latin/i], ['Religion', /religion|morale|philo/i], ['Éduc. physique', /\bgym|[ée]duc\S* phys|piscine/i]];
 const isDev = t => t.kind === 'devoir';
 const devUrg = (a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : (b.test ? 1 : 0) - (a.test ? 1 : 0);
 const devOpen = p => S.tasks.filter(t => isDev(t) && t.who === p && !t.done).sort(devUrg);
@@ -365,10 +369,10 @@ function parseDev(txt) {
     .replace(/\b(pour\s+)?le\s+\d{1,2}(\/\d{1,2})?(\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre))?/gi, ' ')
     .replace(/^\s*(un\s+|le\s+)?devoirs?\s*(de|d['’]|en)?\s*/i, ' ').replace(/\s+(pour|à rendre)\s*$/i, '').replace(/\s{2,}/g, ' ').trim();
   const subj = sb ? sb[0] : 'Devoir';
-  if (!what) what = test ? 'Contrôle' : subj;
-  const type = test ? 'test' : learn ? 'learn' : 'ex';
-  const steps = test ? ['Relire la théorie', 'Refaire les exemples du cours', 'Me tester sans regarder'] : learn ? ['Lire la leçon', 'La redire sans regarder'] : [capF(what)];
-  return { subj, what: capF(what), due, test, type, steps };
+  if (!what) what = subj;
+  const type = test || learn ? 'learn' : 'ex';
+  const steps = test || learn ? ['Lire la leçon', 'La redire sans regarder'] : [capF(what)];
+  return { subj, what: capF(what), due, test: false, type, steps };
 }
 
 const LVL = ['Débutant', 'Motivé', 'Régulier', 'Solide', 'Costaud', 'Boss', 'Machine', 'Légende'];
@@ -403,7 +407,7 @@ const CAGDEF = { ex: 5, learn: 10, test: 15, theo: 10, start: 2, g60: 10, g80: 2
 const isTheo = t => t.kind === 'theo';
 const isMalus = t => t.kind === 'malus';
 const isMeta = t => ['malus', 'jphoto', 'habit', 'theo', 'note', 'start', 'farde'].includes(t.kind);
-const TYPL = { ex: 'Devoir fini', learn: 'Leçon étudiée', test: 'Interro préparée' };
+const TYPL = { ex: 'Devoir fini', learn: 'Leçon étudiée', test: 'Leçon étudiée' };
 const devType = t => t.type || (t.test ? 'test' : /le[çc]on|th[ée]orie|[ée]tudier|apprendre/i.test((t.steps || []).map(x => x.t).join(' ') + ' ' + (t.what || '')) ? 'learn' : 'ex');
 function cagRules(p) { S.settings.cag = S.settings.cag || {}; const r = Object.assign({}, CAGDEF, S.settings.cag[p] || {}); ['ex', 'learn', 'test', 'theo', 'start', 'g60', 'g80', 'seuil', 'euros'].forEach(k => { if (!(r[k] >= 0)) r[k] = CAGDEF[k]; }); if (!(r.seuil > 0)) r.seuil = CAGDEF.seuil; return r; }
 const ptsFor = (t, r) => t.pts > 0 ? t.pts : r[devType(t)];
@@ -433,7 +437,6 @@ function cagHow(p) {
   <div class="gain">${J.pen}<span>Un devoir fini</span><b>+${r.ex} pts</b></div>
   <div class="gain">${J.grade}<span>Faire ta relecture maths (une fois par jour)</span><b>+${r.theo} pts</b></div>
   <div class="gain">${J.chat}<span>Étudier une leçon</span><b>+${r.learn} pts</b></div>
-  <div class="gain">${J.book}<span>Étudier pour une interro (en 3 petites révisions)</span><b>+${r.test} pts</b></div>
   <div class="gain">${J.star}<span>Contrôle réussi à 60 % ou plus</span><b>+${r.g60} pts</b></div>
   <div class="gain">${J.trophy}<span>Contrôle réussi à 80 % ou plus</span><b>+${r.g80} pts</b></div>
   <div class="gain">${J.coin}<span>Quand tu arrives à ${r.seuil} points</span><b>${eur(r.euros)}</b></div></div>
@@ -450,7 +453,7 @@ function cagParent(k) {
 }
 function rulesModal(k) {
   const r = cagRules(k), f = (n, l, st) => `<label>${l}<input name="${n}" type="number" inputmode="numeric" min="0" step="${st || 1}" value="${r[n]}"></label>`;
-  openModal(`<h2>Règles des points · ${esc(k)}</h2><form class="f" data-f="rules" data-p="${k}">${f('ex', 'Devoir fini')}${f('theo', 'Relecture maths faite')}${f('start', 'Bonus « Je commence »')}${f('learn', 'Leçon étudiée')}${f('test', 'Étude pour une interro')}<div class="row0">${f('g60', 'Contrôle ≥ 60 %')}${f('g80', 'Contrôle ≥ 80 %')}</div><div class="row0">${f('seuil', 'Points nécessaires')}${f('euros', 'Montant (€)', 0.5)}</div><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`);
+  openModal(`<h2>Règles des points · ${esc(k)}</h2><form class="f" data-f="rules" data-p="${k}">${f('ex', 'Devoir fini')}${f('theo', 'Relecture maths faite')}${f('start', 'Bonus « Je commence »')}${f('learn', 'Leçon étudiée')}<div class="row0">${f('g60', 'Contrôle ≥ 60 %')}${f('g80', 'Contrôle ≥ 80 %')}</div><div class="row0">${f('seuil', 'Points nécessaires')}${f('euros', 'Montant (€)', 0.5)}</div><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`);
 }
 function noteModal(k) {
   const r = cagRules(k);
@@ -475,7 +478,6 @@ function questsOf(p) {
     { k: 'd:' + TODAY + ':early', per: 'jour', i: 'sun', t: 'Lève-tôt', d: 'Coche une étape avant 18h', v: st.some(x => x.h != null && x.h < 18) ? 1 : 0, of: 1, pts: 3 },
     { k: 'd:' + TODAY + ':combo', per: 'jour', i: 'bolt2', t: 'Combo x2', d: 'Termine 2 devoirs aujourd’hui', v: Math.min(finT, 2), of: 2, pts: 5 },
     { k: 'w:' + mon + ':days', per: 'semaine', i: 'medal', t: 'Série de 4', d: 'Travaille 4 jours cette semaine', v: Math.min(days, 4), of: 4, pts: 15 },
-    { k: 'w:' + mon + ':boss', per: 'semaine', i: 'sword', t: 'Boss final', d: 'Prépare une interro en entier avant le jour J', v: Math.min(boss, 1), of: 1, pts: 20 },
     { k: 'w:' + mon + ':six', per: 'semaine', i: 'rocket', t: 'Machine à devoirs', d: 'Termine 6 devoirs cette semaine', v: Math.min(finW.length, 6), of: 6, pts: 10 }
   ];
   Q.forEach(q => { q.done = q.v >= q.of; q.got = !!cl[q.k]; });
@@ -556,7 +558,7 @@ function devList(p) {
 }
 function devRow(t, parent, noAv) {
   const n = t.steps.filter(x => x.done).length, late = !t.done && diffD(TODAY, t.due) <= 1;
-  return `<button class="drow${t.done ? ' isdone' : ''}" data-a="devDetail" data-id="${esc(t.id)}">${parent && !noAv ? av(t.who) : `<span class="sico">${subI(t.subj)}</span>`}<span class="tx"><b>${esc(t.subj)}${t.sess ? ' · révision ' + t.sess : t.test ? ' · contrôle' : ''}</b><small>${t.done ? 'terminé' : esc(devDue(t))}${t.sess ? ' · interro ' + esc(fmtD(t.exam)) : ''}${!parent && t.what && t.what !== t.subj ? ' · ' + esc(t.what) : ''}</small></span>${parent ? `<span class="st ${t.done ? 'ok' : late ? 'late' : ''}">${t.done ? 'Fait' : 'Pas fait'}</span>` : `<span class="st ${t.done ? 'ok' : ''}">${t.done ? 'Fait' : n + '/' + t.steps.length}</span>`}</button>`;
+  return `<button class="drow${t.done ? ' isdone' : ''}" data-a="devDetail" data-id="${esc(t.id)}">${parent && !noAv ? av(t.who) : `<span class="sico">${subI(t.subj)}</span>`}<span class="tx"><b>${esc(t.subj)}${t.sess ? ' · révision ' + t.sess : t.test ? ' · contrôle' : ''}</b><small>${t.done ? 'terminé' : esc(devDue(t))}${t.sess ? ' · pour ' + esc(fmtD(t.exam)) : ''}${!parent && t.what && t.what !== t.subj ? ' · ' + esc(t.what) : ''}</small></span>${parent ? `<span class="st ${t.done ? 'ok' : late ? 'late' : ''}">${t.done ? 'Fait' : 'Pas fait'}</span>` : `<span class="st ${t.done ? 'ok' : ''}">${t.done ? 'Fait' : n + '/' + t.steps.length}</span>`}</button>`;
 }
 function devParent() {
   const ts = S.tasks.filter(t => isDev(t) && (t.done ? diffD(t.doneAt || t.due, TODAY) <= 2 : diffD(TODAY, t.due) <= 7)).sort(devUrg);
@@ -577,9 +579,9 @@ function vEnfants() {
 function devAlerts() { const tm = addD(TODAY, 1); return S.tasks.filter(t => isDev(t) && t.test && !t.done && t.due === tm && !t.steps.some(x => x.done)); }
 
 /* ---------- Photo du journal de classe ---------- */
-const TYPN = { ex: 'Devoir', learn: 'Leçon', test: 'Interro' };
+const TYPN = { ex: 'Devoir', learn: 'Leçon', test: 'Leçon' };
 function mkDev(who, d) {
-  const type = ['ex', 'learn', 'test'].includes(d.type) ? d.type : 'ex', what = capF(String(d.what || '').trim()) || (TYPN[type]);
+  const type = d.type === 'learn' || d.type === 'test' ? 'learn' : 'ex', what = capF(String(d.what || '').trim()) || (TYPN[type]);
   const steps = type === 'test' ? ['Relire la théorie', 'Refaire les exemples du cours', 'Me tester sans regarder'] : type === 'learn' ? ['Lire la leçon', 'La redire sans regarder'] : [what];
   const subj = String(d.subj || 'Devoir');
   return { id: uid(), kind: 'devoir', type, who, subj, what, label: subj + ' : ' + what, due: /^\d{4}-\d{2}-\d{2}$/.test(d.due || '') ? d.due : addD(TODAY, 1), test: type === 'test', steps: steps.map(x => ({ t: x, done: false })), done: false, doneAt: null };
@@ -633,9 +635,9 @@ async function onPhoto(file, who) {
 function photoReview() {
   const r = cagRules(PH_WHO), subs = [...SUBJ.map(x => x[0]), 'Autre'];
   openModal(`<form data-f="photo" style="--pc:${PEOPLE[PH_WHO].c}"><h2>J’ai trouvé ${PH_ITEMS.length} chose${PH_ITEMS.length > 1 ? 's' : ''}</h2><p class="small">Vérifie, corrige si besoin, puis ajoute. Décoche ce qui est faux.</p>
-  ${PH_ITEMS.map((x, i) => { const sj = subs.includes(x.subj) ? x.subj : 'Autre', ty = ['ex', 'learn', 'test'].includes(x.type) ? x.type : 'ex'; return `<div class="phrow"><label class="phchk"><input type="checkbox" name="on${i}" checked><span class="sico">${subI(sj)}</span></label><div class="phf">
+  ${PH_ITEMS.map((x, i) => { const sj = subs.includes(x.subj) ? x.subj : 'Autre', ty = x.type === 'learn' || x.type === 'test' ? 'learn' : 'ex'; return `<div class="phrow"><label class="phchk"><input type="checkbox" name="on${i}" checked><span class="sico">${subI(sj)}</span></label><div class="phf">
     <input name="what${i}" value="${esc(x.what || '')}" aria-label="Quoi">
-    <div class="phg"><select name="subj${i}" aria-label="Matière">${subs.map(n => `<option${n === sj ? ' selected' : ''}>${n}</option>`).join('')}</select><select name="type${i}" aria-label="Type">${['ex', 'learn', 'test'].map(t => `<option value="${t}"${t === ty ? ' selected' : ''}>${TYPN[t]} · ${r[t]} pts</option>`).join('')}</select><input type="date" name="due${i}" value="${/^\d{4}-\d{2}-\d{2}$/.test(x.due || '') ? x.due : addD(TODAY, 1)}" aria-label="Pour le"></div></div></div>`; }).join('')}
+    <div class="phg"><select name="subj${i}" aria-label="Matière">${subs.map(n => `<option${n === sj ? ' selected' : ''}>${n}</option>`).join('')}</select><select name="type${i}" aria-label="Type">${['ex', 'learn'].map(t => `<option value="${t}"${t === ty ? ' selected' : ''}>${TYPN[t]} · ${r[t]} pts</option>`).join('')}</select><input type="date" name="due${i}" value="${/^\d{4}-\d{2}-\d{2}$/.test(x.due || '') ? x.due : addD(TODAY, 1)}" aria-label="Pour le"></div></div></div>`; }).join('')}
   <div class="row"><button class="gobtn">Ajouter</button><button type="button" class="sbtn wide" data-a="close">Annuler</button></div></form>`);
 }
 function devSheet(p) {
@@ -1269,7 +1271,7 @@ function vLiam(p) {
   <button class="htile${th ? ' done' : ''}" data-a="${th ? 'noop' : 'theoDone'}" data-p="${p}">${J.calc}<span>Relecture maths<small>${th ? 'Lue aujourd’hui ✓' : 'Relis-la, même 10 minutes'}</small></span>${th ? '<i class="hok">✓</i>' : `<i class="hc">+${r.theo}</i>`}</button>
   ${pISO(TODAY).getDay() === 0 ? (fd => `<button class="htile${fd ? ' done' : ' blink'}" data-a="${fd ? 'noop' : 'fardeDone'}" data-p="${p}">${J.book}<span>Classer mes cours dans la farde<small>${fd ? 'Rangés ✓' : 'Tous les dimanches 📂'}</small></span>${fd ? '<i class="hok">✓</i>' : '<i class="hc">📂</i>'}</button>`)(S.tasks.some(t => t.kind === 'farde' && t.who === p && t.due === TODAY && !t.z)) : ''}
   <div class="lbl lbig">${J.pen}Mes devoirs et leçons${open.length ? ` <b class="nb">${open.length}</b>` : ''}</div>
-  ${items.length ? items.map(t => `<button class="htile dv${t.done ? ' done' : ''}" data-a="${t.done ? 'noop' : 'lDone'}" data-id="${esc(t.id)}"><span class="sico">${subI(t.subj)}</span><span>${esc(t.subj)}<small>${t.sess ? `Révision ${t.sess} · ${esc(t.steps[0].t)} · interro ${esc(fmtD(t.exam))}` : `${esc(TYPN[devType(t)])}${t.what && t.what !== t.subj && t.what !== TYPN[devType(t)] ? ' · ' + esc(t.what) : ''} · ${t.done ? 'fait' : esc(devDue(t))}`}</small></span>${t.done ? '<i class="hok">✓</i>' : `<i class="hc">+${ptsFor(t, r)}</i>`}</button>`).join('') : '<p class="empty">Rien de noté. Fais la photo ou écris-les 👇</p>'}
+  ${items.length ? items.map(t => `<button class="htile dv${t.done ? ' done' : ''}" data-a="${t.done ? 'noop' : 'lDone'}" data-id="${esc(t.id)}"><span class="sico">${subI(t.subj)}</span><span>${esc(t.subj)}<small>${t.sess ? `Révision ${t.sess} · ${esc(t.steps[0].t)} · pour ${esc(fmtD(t.exam))}` : `${esc(TYPN[devType(t)])}${t.what && t.what !== t.subj && t.what !== TYPN[devType(t)] ? ' · ' + esc(t.what) : ''} · ${t.done ? 'fait' : esc(devDue(t))}`}</small></span>${t.done ? '<i class="hok">✓</i>' : `<i class="hc">+${ptsFor(t, r)}</i>`}</button>`).join('') : '<p class="empty">Rien de noté. Fais la photo ou écris-les 👇</p>'}
   <button class="addbig" data-a="lAdd" data-p="${p}">＋ Écrire un devoir ou une leçon</button>
   </section>
   <div class="combo${all ? ' on' : ''}"><small>${all ? '🔥 COMBO PARFAIT ! 🔥' : 'Combo du jour'}</small><div class="cbadges">${[['📸', ph, 'Photo'], ['📐', th, 'Relecture'], ['✏️', !open.length, 'Devoirs']].map(([e, ok, l]) => `<span class="cb${ok ? ' ok' : ''}"><i>${e}</i><b>${l}</b></span>`).join('<em>+</em>')}</div></div>`;
@@ -1283,8 +1285,8 @@ const gainsRow = c => c.gains.length ? `<div class="lbl lbig">🏅 Mes derniers 
 function lAddSheet(p, fromPhoto) {
   const r = cagRules(p), subs = [...SUBJ.map(x => x[0]), 'Autre'];
   openModal(`<form data-f="ladd" data-p="${p}" class="ladd" style="--pc:${PEOPLE[p].c}"><h2>${fromPhoto ? 'Photo enregistrée ✓' : 'Nouveau'}</h2>${fromPhoto ? '<p class="small">Papa et Maman la voient. Maintenant, écris ce qu’il y a dans ton journal.</p>' : ''}
-  <div class="tpick">${['ex', 'learn', 'test'].map((t, i) => `<label class="tbtn"><input type="radio" name="type" value="${t}"${i === 0 ? ' checked' : ''}><span>${J[t === 'ex' ? 'pen' : t === 'learn' ? 'bookr' : 'book']}<b>${TYPN[t]}</b><small>+${r[t]} pts</small></span></label>`).join('')}</div>
-  <div class="lbl">Matière</div><div class="chips pick">${subs.map((n, i) => `<label class="chip"><input type="radio" name="subj" value="${esc(n)}"${i === 0 ? ' checked' : ''}>${esc(n)}</label>`).join('')}</div>
+  <div class="tpick">${['ex', 'learn'].map((t, i) => `<label class="tbtn"><input type="radio" name="type" value="${t}"${i === 0 ? ' checked' : ''}><span>${J[t === 'ex' ? 'pen' : t === 'learn' ? 'bookr' : 'book']}<b>${TYPN[t]}</b><small>+${r[t]} pts</small></span></label>`).join('')}</div>
+  <div class="lbl">Matière</div><div class="chips pick">${subs.map((n, i) => `<label class="chip"><input type="radio" name="subj" value="${esc(n)}"${i === 0 ? ' checked' : ''}><span class="sico sm">${subI(n)}</span>${esc(n)}</label>`).join('')}</div>
   <label>C’est quoi ? <small>(facultatif)</small><input name="what" autocomplete="off" placeholder="ex. exercices p. 42"></label>
   <div class="lbl">Pour quand ?</div><div class="chips pick">${[[1, 'Demain'], [2, 'Après-demain'], [7, 'Dans 1 semaine']].map(([n, l], i) => `<label class="chip"><input type="radio" name="dd" value="${addD(TODAY, n)}"${i === 0 ? ' checked' : ''}>${l}</label>`).join('')}</div>
   <label>Ou une date<input type="date" name="due" min="${TODAY}"></label>
@@ -1785,6 +1787,7 @@ function shell() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S) { render(); syncFeeds(false); } });
 }
 function start() {
+  S.tasks.forEach(t => { if (t.subj === 'Histoire' || t.subj === 'Géo') t.subj = 'Histoire/Géo'; });
   try { if (!Store.cloud && !localStorage.getItem('famille-tim-demo')) { localStorage.setItem('famille-tim-demo', '1');
     S.settings.tresor = Object.assign({}, S.settings.tresor, { Tim: { t: 'Une sortie au cinéma', n: 50 } });
     [[-3, ['dev', 'linge', 'sac']], [-2, ['dev', 'sac']], [-1, ['dev', 'linge', 'sac']]].forEach(([o, ks]) => ks.forEach(k => S.tasks.push({ id: uid(), kind: 'habit', who: 'Tim', k, due: addD(TODAY, o), done: true, label: k }))); save(); } } catch (e) {}
