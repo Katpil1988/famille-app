@@ -393,7 +393,7 @@ function progOf(p) {
     { i: 'rocket', t: 'Fusée', d: '10 étapes cochées', ok: n >= 10 },
     { i: 'coin', t: 'Première récompense', d: 'Atteindre ' + cagRules(p).seuil + ' points', ok: xp >= cagRules(p).seuil },
     { i: 'grade', t: 'Pro de la théorie', d: '5 jours de théorie revue', ok: S.tasks.filter(t => isTheo(t) && t.who === p).length >= 5 },
-    { i: 'star', t: 'Bulletin en hausse', d: 'Un contrôle à 80 % ou plus', ok: S.tasks.some(t => isNote(t) && t.who === p && t.score / t.max >= .8) },
+    { i: 'star', t: 'Bulletin en hausse', d: 'Un contrôle à 70 % ou plus', ok: S.tasks.some(t => isNote(t) && t.who === p && t.score / t.max >= .7) },
     { i: 'medal', t: 'Semaine parfaite', d: 'Tous les devoirs de la semaine faits', ok: wk.length >= 2 && wkDone === wk.length },
     { i: 'trophy', t: 'Inarrêtable', d: '7 jours d’affilée', ok: best >= 7 }
   ];
@@ -402,8 +402,10 @@ function progOf(p) {
 
 /* ---------- Cagnotte (points) ---------- */
 const isNote = t => t.kind === 'note';
+/* Contrôle : ≥ 70 % → règle « g80 » (nom gardé pour les anciens réglages), ≥ 60 % → « g60 » */
+const notePts = (t, r) => { const pc = t.score / t.max * 100; return pc >= 70 ? r.g80 : pc >= 60 ? r.g60 : 0; };
 const eur = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',').replace(',00', '') + ' €';
-const CAGDEF = { ex: 3, learn: 6, test: 15, theo: 10, start: 2, g60: 10, g80: 20, seuil: 500, euros: 10 };
+const CAGDEF = { ex: 3, learn: 6, test: 15, theo: 10, start: 2, g60: 5, g80: 7, seuil: 500, euros: 10 };
 const isTheo = t => t.kind === 'theo';
 const isMalus = t => t.kind === 'malus';
 const isMeta = t => ['malus', 'jphoto', 'habit', 'theo', 'note', 'start', 'farde'].includes(t.kind);
@@ -414,7 +416,7 @@ const ptsFor = (t, r) => t.pts > 0 ? t.pts : r[devType(t)];
 function cagOf(p) {
   const r = cagRules(p), gains = S.tasks.filter(t => isDev(t) && t.who === p && t.done && !t.z).map(t => ({ d: t.doneAt || t.due, w: `${TYPL[devType(t)]} · ${t.subj}`, a: ptsFor(t, r), i: devType(t) === 'test' ? 'book' : devType(t) === 'learn' ? 'grade' : 'pen' })).sort((a, b) => a.d < b.d ? 1 : -1);
   S.tasks.filter(t => isTheo(t) && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Relecture maths faite', a: r.theo, i: 'grade' }));
-  S.tasks.filter(t => isNote(t) && t.who === p && !t.z).forEach(t => { const pc = t.score / t.max * 100, a = pc >= 80 ? r.g80 : pc >= 60 ? r.g60 : 0; if (a) gains.push({ d: t.due, w: `Contrôle ${t.subj} ${t.score}/${t.max}`, a, i: 'star' }); });
+  S.tasks.filter(t => isNote(t) && t.who === p && !t.z).forEach(t => { const a = notePts(t, r); if (a) gains.push({ d: t.due, w: `Contrôle ${t.subj} ${t.score}/${t.max}`, a, i: 'star' }); });
   S.tasks.filter(t => t.kind === 'start' && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Je me suis lancé', a: r.start, i: 'rocket' }));  S.tasks.filter(t => isMalus(t) && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Retiré' + (t.why ? ' · ' + t.why : ''), a: -Math.abs(+t.a || 0), i: 'target' }));
   gains.sort((a, b) => a.d < b.d ? 1 : -1);
   const pts = Math.max(0, gains.reduce((x, g) => x + g.a, 0)), won = Math.floor(pts / r.seuil), paidRaw = (S.settings.paid || {})[p] || 0, paid = Math.min(won, paidRaw);
@@ -438,7 +440,7 @@ function cagHow(p) {
   <div class="gain">${J.grade}<span>Faire ta relecture maths (une fois par jour)</span><b>+${r.theo} pts</b></div>
   <div class="gain">${J.chat}<span>Une leçon, étudiée petit à petit les jours avant (révisions)</span><b>+${r.learn} pts</b></div>
   <div class="gain">${J.star}<span>Contrôle réussi à 60 % ou plus</span><b>+${r.g60} pts</b></div>
-  <div class="gain">${J.trophy}<span>Contrôle réussi à 80 % ou plus</span><b>+${r.g80} pts</b></div>
+  <div class="gain">${J.trophy}<span>Contrôle réussi à 70 % ou plus</span><b>+${r.g80} pts</b></div>
   <div class="gain">${J.coin}<span>Quand tu arrives à ${r.seuil} points</span><b>${eur(r.euros)}</b></div></div>
   <p class="small">Les points d’un devoir arrivent quand toutes ses étapes sont cochées. Les résultats de contrôle sont ajoutés par Papa ou Maman. Papa ou Maman peuvent aussi retirer des points, avec la raison.</p><div class="row"><button class="sbtn" data-a="close">OK</button></div>`);
 }
@@ -453,11 +455,11 @@ function cagParent(k) {
 }
 function rulesModal(k) {
   const r = cagRules(k), f = (n, l, st) => `<label>${l}<input name="${n}" type="number" inputmode="numeric" min="0" step="${st || 1}" value="${r[n]}"></label>`;
-  openModal(`<h2>Règles des points · ${esc(k)}</h2><form class="f" data-f="rules" data-p="${k}">${f('ex', 'Devoir fini')}${f('theo', 'Relecture maths faite')}${f('start', 'Bonus « Je commence »')}${f('learn', 'Leçon (total des révisions)')}<div class="row0">${f('g60', 'Contrôle ≥ 60 %')}${f('g80', 'Contrôle ≥ 80 %')}</div><div class="row0">${f('seuil', 'Points nécessaires')}${f('euros', 'Montant (€)', 0.5)}</div><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`);
+  openModal(`<h2>Règles des points · ${esc(k)}</h2><form class="f" data-f="rules" data-p="${k}">${f('ex', 'Devoir fini')}${f('theo', 'Relecture maths faite')}${f('start', 'Bonus « Je commence »')}${f('learn', 'Leçon (total des révisions)')}<div class="row0">${f('g60', 'Contrôle ≥ 60 %')}${f('g80', 'Contrôle ≥ 70 %')}</div><div class="row0">${f('seuil', 'Points nécessaires')}${f('euros', 'Montant (€)', 0.5)}</div><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`);
 }
 function noteModal(k) {
   const r = cagRules(k);
-  openModal(`<h2>${J.star.replace('<svg ', '<svg class="h2i" ')}Résultat de contrôle · ${esc(k)}</h2><p class="small">≥ 60 % : +${r.g60} points · ≥ 80 % : +${r.g80} points</p><form class="f" data-f="note" data-p="${k}"><label>Matière<select name="subj">${SUBJ.map(([n]) => `<option>${n}</option>`).join('')}<option>Autre</option></select></label><div class="row0"><label>Note<input name="score" type="number" inputmode="decimal" min="0" step="0.5" required></label><label>Sur<input name="max" type="number" inputmode="decimal" min="1" step="1" value="20" required></label></div><label>Date<input name="d" type="date" value="${TODAY}"></label><div class="row"><button class="sbtn pri">Ajouter</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`);
+  openModal(`<h2>${J.star.replace('<svg ', '<svg class="h2i" ')}Résultat de contrôle · ${esc(k)}</h2><p class="small">≥ 60 % : +${r.g60} points · ≥ 70 % : +${r.g80} points</p><form class="f" data-f="note" data-p="${k}"><label>Matière<select name="subj">${SUBJ.map(([n]) => `<option>${n}</option>`).join('')}<option>Autre</option></select></label><div class="row0"><label>Note<input name="score" type="number" inputmode="decimal" min="0" step="0.5" required></label><label>Sur<input name="max" type="number" inputmode="decimal" min="1" step="1" value="20" required></label></div><label>Date<input name="d" type="date" value="${TODAY}"></label><div class="row"><button class="sbtn pri">Ajouter</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`);
 }
 function theoCard(p) {
   const r = cagRules(p), done = S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY && !t.z);
@@ -889,6 +891,18 @@ function boom(x, y, txt, big) {
   for (let i = 0; i < n; i++) { const s = document.createElement('i'), a = Math.random() * Math.PI * 2, d = (big ? 120 : 60) + Math.random() * (big ? 170 : 80); s.style.setProperty('--x', Math.cos(a) * d + 'px'); s.style.setProperty('--y', (Math.sin(a) * d - 50) + 'px'); s.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); s.style.background = cols[i % cols.length]; s.style.animationDelay = (Math.random() * .08) + 's'; box.appendChild(s); }
   if (txt) { const b = document.createElement('b'); b.textContent = txt; box.appendChild(b); }
   document.body.appendChild(box); setTimeout(() => box.remove(), 1500);
+}
+/* Confettis à l'ouverture quand un contrôle a rapporté des points (une seule fois par note et par appareil) */
+function feteNotes(p) {
+  const K = 'famille-fete-' + p, r = cagRules(p), ns = S.tasks.filter(t => isNote(t) && t.who === p && !t.z && notePts(t, r) > 0);
+  let seen = null; try { seen = JSON.parse(localStorage.getItem(K)); } catch (e) {}
+  if (!Array.isArray(seen)) { try { localStorage.setItem(K, JSON.stringify(ns.map(t => t.id))); } catch (e) {} return; }
+  const nw = ns.filter(t => !seen.includes(t.id)); if (!nw.length || view() !== 'liam' || KTAB !== 'home') return;
+  try { localStorage.setItem(K, JSON.stringify(seen.concat(nw.map(t => t.id)).slice(-200))); } catch (e) {}
+  const pts = nw.reduce((s, t) => s + notePts(t, r), 0), t0 = nw[0];
+  boom(innerWidth / 2, innerHeight / 2.4, '+' + pts + ' points 🎉', true);
+  setTimeout(() => boom(innerWidth / 4, innerHeight / 3, '', true), 350); setTimeout(() => boom(innerWidth * 3 / 4, innerHeight / 3, '', true), 700);
+  toast(nw.length > 1 ? `Bravo ! ${nw.length} contrôles réussis : +${pts} points 🏆` : `Bravo ! Contrôle de ${t0.subj} : ${t0.score}/${t0.max} → +${pts} points 🏆`);
 }
 const centerOf = el => { const r = el ? el.getBoundingClientRect() : null; return r ? [r.left + r.width / 2, r.top + r.height / 2] : [innerWidth / 2, innerHeight / 2]; };
 const photoToday = p => ((S.settings.photoDay || {})[p]) === TODAY;
@@ -1346,6 +1360,7 @@ function render() {
   else if (false) $('#tabs').innerHTML = '<div class="in">' + [['home', 'Mes devoirs', I.list], ['plan', 'Mon planning', I.cal]].map(([k, l, ico]) => `<button class="${KTAB === k ? 'on' : ''}" data-a="ktab" data-p="${k}" ${KTAB === k ? 'aria-current="page"' : ''}>${ico}${l}</button>`).join('') + '</div>';
   else $('#tabs').innerHTML = '<div class="in">' + [['jour', 'Aujourd’hui', I.moon], ['agenda', 'Agenda', I.cal], ['enfants', 'Enfants', I.ppl], ['plus', 'Plus', I.more]].map(([k, l, ico]) => `<a href="#${k}" class="${v === k ? 'on' : ''}" ${v === k ? 'aria-current="page"' : ''}>${ico}${l}${k === 'jour' && al ? `<b>${al}</b>` : ''}</a>`).join('') + '</div>';
   $('#fab').hidden = kidV;
+  if (p === 'Liam' && KTAB === 'home') setTimeout(() => feteNotes(p), 500);
   if (v === 'agenda') { const on = document.querySelector('.dc.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
 }
 
@@ -1805,7 +1820,8 @@ function shell() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S) { render(); syncFeeds(false); } });
 }
 function start() {
-  try { if (Store.cloud && !S.settings.lecon6) { const c = Object.assign({}, S.settings.cag); c.Liam = Object.assign({}, c.Liam, { ex: 3, learn: 6 }); S.settings.cag = c; S.settings.lecon6 = 1; save(); } } catch (e) {}
+  try { if (Store.cloud && !S.settings.lecon6) { const c = Object.assign({}, S.settings.cag); c.Liam = Object.assign({}, c.Liam, { ex: 3, learn: 6 }); S.settings.cag = c; S.settings.lecon6 = 1; save(); }
+    if (Store.cloud && !S.settings.notes57) { const c = Object.assign({}, S.settings.cag); c.Liam = Object.assign({}, c.Liam, { g60: 5, g80: 7 }); S.settings.cag = c; S.settings.notes57 = 1; save(); } } catch (e) {}
   S.tasks.forEach(t => { if (t.subj === 'Histoire' || t.subj === 'Géo') t.subj = 'Histoire/Géo'; });
   try { if (!Store.cloud && !localStorage.getItem('famille-tim-demo')) { localStorage.setItem('famille-tim-demo', '1');
     S.settings.tresor = Object.assign({}, S.settings.tresor, { Tim: { t: 'Une sortie au cinéma', n: 50 } });
