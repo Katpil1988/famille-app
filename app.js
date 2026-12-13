@@ -399,21 +399,19 @@ function progOf(p) {
 /* ---------- Cagnotte (points) ---------- */
 const isNote = t => t.kind === 'note';
 const eur = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',').replace(',00', '') + ' €';
-const CAGDEF = { ex: 5, learn: 10, test: 15, theo: 10, farde: 10, start: 2, g60: 10, g80: 20, seuil: 500, euros: 10 };
+const CAGDEF = { ex: 5, learn: 10, test: 15, theo: 10, start: 2, g60: 10, g80: 20, seuil: 500, euros: 10 };
 const isTheo = t => t.kind === 'theo';
 const isMalus = t => t.kind === 'malus';
 const isMeta = t => ['malus', 'jphoto', 'habit', 'theo', 'note', 'start', 'farde'].includes(t.kind);
 const TYPL = { ex: 'Devoir fini', learn: 'Leçon étudiée', test: 'Interro préparée' };
 const devType = t => t.type || (t.test ? 'test' : /le[çc]on|th[ée]orie|[ée]tudier|apprendre/i.test((t.steps || []).map(x => x.t).join(' ') + ' ' + (t.what || '')) ? 'learn' : 'ex');
-function cagRules(p) { S.settings.cag = S.settings.cag || {}; const r = Object.assign({}, CAGDEF, S.settings.cag[p] || {}); ['ex', 'learn', 'test', 'theo', 'farde', 'start', 'g60', 'g80', 'seuil', 'euros'].forEach(k => { if (!(r[k] >= 0)) r[k] = CAGDEF[k]; }); if (!(r.seuil > 0)) r.seuil = CAGDEF.seuil; return r; }
+function cagRules(p) { S.settings.cag = S.settings.cag || {}; const r = Object.assign({}, CAGDEF, S.settings.cag[p] || {}); ['ex', 'learn', 'test', 'theo', 'start', 'g60', 'g80', 'seuil', 'euros'].forEach(k => { if (!(r[k] >= 0)) r[k] = CAGDEF[k]; }); if (!(r.seuil > 0)) r.seuil = CAGDEF.seuil; return r; }
 const ptsFor = (t, r) => t.pts > 0 ? t.pts : r[devType(t)];
 function cagOf(p) {
   const r = cagRules(p), gains = S.tasks.filter(t => isDev(t) && t.who === p && t.done && !t.z).map(t => ({ d: t.doneAt || t.due, w: `${TYPL[devType(t)]} · ${t.subj}`, a: ptsFor(t, r), i: devType(t) === 'test' ? 'book' : devType(t) === 'learn' ? 'grade' : 'pen' })).sort((a, b) => a.d < b.d ? 1 : -1);
   S.tasks.filter(t => isTheo(t) && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Relecture maths faite', a: r.theo, i: 'grade' }));
   S.tasks.filter(t => isNote(t) && t.who === p && !t.z).forEach(t => { const pc = t.score / t.max * 100, a = pc >= 80 ? r.g80 : pc >= 60 ? r.g60 : 0; if (a) gains.push({ d: t.due, w: `Contrôle ${t.subj} ${t.score}/${t.max}`, a, i: 'star' }); });
-  S.tasks.filter(t => t.kind === 'start' && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Je me suis lancé', a: r.start, i: 'rocket' }));
-  S.tasks.filter(t => t.kind === 'farde' && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Cours classés dans la farde', a: r.farde, i: 'book' }));
-  S.tasks.filter(t => isMalus(t) && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Retiré' + (t.why ? ' · ' + t.why : ''), a: -Math.abs(+t.a || 0), i: 'target' }));
+  S.tasks.filter(t => t.kind === 'start' && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Je me suis lancé', a: r.start, i: 'rocket' }));  S.tasks.filter(t => isMalus(t) && t.who === p && !t.z).forEach(t => gains.push({ d: t.due, w: 'Retiré' + (t.why ? ' · ' + t.why : ''), a: -Math.abs(+t.a || 0), i: 'target' }));
   gains.sort((a, b) => a.d < b.d ? 1 : -1);
   const pts = Math.max(0, gains.reduce((x, g) => x + g.a, 0)), won = Math.floor(pts / r.seuil), paidRaw = (S.settings.paid || {})[p] || 0, paid = Math.min(won, paidRaw);
   const into = won >= paidRaw ? pts % r.seuil : Math.max(0, pts - paidRaw * r.seuil);
@@ -1269,7 +1267,7 @@ function vLiam(p) {
   ${showStart ? `<button class="startbtn${hwNow ? ' now' : ''}" data-a="lStart" data-p="${p}"><span class="se">🚀</span><span><b>Je commence !</b><small>${hwNow ? 'C’est l’heure des devoirs' : 'Lance-toi quand tu veux'}</small></span><i>+${r.start}</i></button>` : ''}
   <label class="htile${ph ? ' done' : ' blink'}">${J.camera}<span>Photo du journal<small>${ph ? 'Faite ✓ · touche pour la refaire' : 'Chaque jour en rentrant'}</small></span>${ph ? '<i class="hok">✓</i>' : '<i class="hc">📸</i>'}<input type="file" accept="image/*" capture="environment" class="phin" data-p="${p}" hidden></label>
   <button class="htile${th ? ' done' : ''}" data-a="${th ? 'noop' : 'theoDone'}" data-p="${p}">${J.calc}<span>Relecture maths<small>${th ? 'Lue aujourd’hui ✓' : 'Relis-la, même 10 minutes'}</small></span>${th ? '<i class="hok">✓</i>' : `<i class="hc">+${r.theo}</i>`}</button>
-  ${pISO(TODAY).getDay() === 0 ? (fd => `<button class="htile${fd ? ' done' : ' blink'}" data-a="${fd ? 'noop' : 'fardeDone'}" data-p="${p}">${J.book}<span>Classer mes cours dans la farde<small>${fd ? 'Rangés ✓' : 'Tous les dimanches 📂'}</small></span>${fd ? '<i class="hok">✓</i>' : `<i class="hc">+${r.farde}</i>`}</button>`)(S.tasks.some(t => t.kind === 'farde' && t.who === p && t.due === TODAY && !t.z)) : ''}
+  ${pISO(TODAY).getDay() === 0 ? (fd => `<button class="htile${fd ? ' done' : ' blink'}" data-a="${fd ? 'noop' : 'fardeDone'}" data-p="${p}">${J.book}<span>Classer mes cours dans la farde<small>${fd ? 'Rangés ✓' : 'Tous les dimanches 📂'}</small></span>${fd ? '<i class="hok">✓</i>' : '<i class="hc">📂</i>'}</button>`)(S.tasks.some(t => t.kind === 'farde' && t.who === p && t.due === TODAY && !t.z)) : ''}
   <div class="lbl lbig">${J.pen}Mes devoirs et leçons${open.length ? ` <b class="nb">${open.length}</b>` : ''}</div>
   ${items.length ? items.map(t => `<button class="htile dv${t.done ? ' done' : ''}" data-a="${t.done ? 'noop' : 'lDone'}" data-id="${esc(t.id)}"><span class="sico">${subI(t.subj)}</span><span>${esc(t.subj)}<small>${t.sess ? `Révision ${t.sess} · ${esc(t.steps[0].t)} · interro ${esc(fmtD(t.exam))}` : `${esc(TYPN[devType(t)])}${t.what && t.what !== t.subj && t.what !== TYPN[devType(t)] ? ' · ' + esc(t.what) : ''} · ${t.done ? 'fait' : esc(devDue(t))}`}</small></span>${t.done ? '<i class="hok">✓</i>' : `<i class="hc">+${ptsFor(t, r)}</i>`}</button>`).join('') : '<p class="empty">Rien de noté. Fais la photo ou écris-les 👇</p>'}
   <button class="addbig" data-a="lAdd" data-p="${p}">＋ Écrire un devoir ou une leçon</button>
@@ -1530,7 +1528,7 @@ async function onClick(ev) {
     case 'ktab': KTAB = p; render(); try { scrollTo(0, 0); } catch (e) {} { const mm = $('#main'); if (mm) { mm.classList.remove('enter'); void mm.offsetWidth; mm.classList.add('enter'); } } break;
     case 'hwTime': if (hwDays(p)) { const hd = hwDays(p); openModal(`<h2>⏰ Heure des devoirs · ${esc(p)}</h2><p class="small">Le bouton « Je commence » apparaît à cette heure-là, avec un compte à rebours avant et des rappels 15 min et 5 min avant. Laisse vide les jours sans devoirs.</p><form class="f" data-f="hwd" data-p="${p}">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label class="hwrow">${DAYN[i]}<input type="time" name="d${i}" value="${hd[i] || ''}"></label>`).join('')}<div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break; }
       openModal(`<h2>${J.clock.replace('<svg ', '<svg class="h2i" ')}Ton heure des devoirs</h2><p class="small">Rappel sur le téléphone 15 min et 5 min avant.</p><form class="f" data-f="hw" data-p="${p}"><label>Heure<input type="time" name="t" value="${hwOf(p)}" required></label><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break;
-    case 'fardeDone': if (!S.tasks.some(t => t.kind === 'farde' && t.who === p && t.due === TODAY && !t.z)) { const [fx, fy] = centerOf(b), c0 = cagOf(p), pk0 = palKeys(p); act(() => { S.tasks.push({ id: uid(), kind: 'farde', who: p, due: TODAY, done: true, label: 'Cours classés dans la farde' }); }, '📂 Farde au top ! +' + c0.r.farde + ' points'); gainFx(p, fx, fy, c0.r.farde, c0.won, true, pk0); } break;
+    case 'fardeDone': if (!S.tasks.some(t => t.kind === 'farde' && t.who === p && t.due === TODAY && !t.z)) { const [fx, fy] = centerOf(b); act(() => { S.tasks.push({ id: uid(), kind: 'farde', who: p, due: TODAY, done: true, label: 'Cours classés dans la farde' }); }, '📂 Farde rangée, bravo !'); boom(fx, fy, '📂 Bravo !'); } break;
     case 'lCal': LCAL = { m: (b.dataset.m || LCAL.m), d: b.dataset.d || LCAL.d }; render(); break;
     case 'lEvAdd': lEvSheet(p, b.dataset.d); break;
     case 'lEvDel': { const e = S.events.find(x => x.id === b.dataset.id); if (e) act(() => { S.events = S.events.filter(x => x.id !== e.id); S.tasks = S.tasks.filter(t => t.ev !== e.id); }, e.title + ' supprimé'); } break;
