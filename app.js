@@ -709,26 +709,104 @@ function vTim(p) {
   <div class="coins">${COIN}<b>${c.into}</b><small>pièces</small></div>
   <div class="road"><div class="rbar"><i style="width:${pc}%"></i><span class="rcoin" style="left:${pc}%">${COIN}</span></div><button class="bigstar${c.ready ? ' won' : ''}" data-a="starInfo" data-p="${p}" aria-label="Le trésor">${STAR}</button></div>${c.mil.length ? `<div class="tpath">${c.mil.map(m => `<span class="tp${m.ok ? ' ok' : ''}${!m.ok && c.mil.find(x => !x.ok) === m ? ' next' : ''}"><i>${m.e}</i><b>${m.at}</b></span>`).join('')}<span class="tp star${c.ready ? ' ok' : ''}"><i>⭐</i><b>${c.tr.n}</b></span></div>` : ''}
   <p class="tleft">${c.ready ? '<b>Tu as gagné le trésor !</b> Va voir Papa ou Maman 🎉' : `${(nm => nm ? `Encore <b>${nm.at - c.into} pièces</b> pour ${nm.e} ${esc(nm.t)}` : `Encore <b>${c.tr.n - c.into} pièces</b> pour l’étoile : ${esc(c.tr.t)}`)(c.mil.find(m => !m.ok))}`}</p>${c.last ? `<p class="malus">−${Math.abs(c.last.a)} pièce${Math.abs(c.last.a) > 1 ? 's' : ''}${c.last.why ? ' · ' + esc(c.last.why) : ''}</p>` : ''}</section>
-  <section class="tlist">${hs.map(h => { const d = today.includes(h.k); return `<button class="htile${d ? ' done' : ''}${h.days && !d ? ' blink' : ''}" data-a="${d ? 'noop' : 'habit'}" data-p="${p}" data-k="${h.k}">${J[h.i]}<span>${esc(h.t)}${h.days ? `<small>Bonus du ${pISO(TODAY).getDay() === 2 ? 'mardi' : 'dimanche'} soir 🧹</small>` : ''}</span>${d ? '<i class="hok">✓</i>' : `<i class="hc">+${h.c} ${COIN}</i>`}</button>`; }).join('')}
+  <section class="tlist">${hs.map(h => { const d = today.includes(h.k); return `<button class="htile${d ? ' done' : ''}${h.days && !d ? ' blink' : ''}" data-a="${d && h.k !== 'lect' ? 'noop' : 'habit'}" data-p="${p}" data-k="${h.k}">${J[h.i]}<span>${esc(h.t)}${d && h.k === 'lect' ? '<small>Encore une histoire ? 📖</small>' : ''}${h.days ?`<small>Bonus du ${pISO(TODAY).getDay() === 2 ? 'mardi' : 'dimanche'} soir 🧹</small>` : ''}</span>${d ? '<i class="hok">✓</i>' : `<i class="hc">+${h.c} ${COIN}</i>`}</button>`; }).join('')}
   <div class="perfect${all ? ' on' : ''}">${J.star}<span>${all ? 'Journée parfaite ! +3 pièces bonus' : 'Fais les ' + hs.length + ' pour gagner +3 pièces bonus'}</span></div>${gameCard(p)}</section>`;
 }
 
 /* ---------- Lecture du jour (Tim) ---------- */
 const TEXTS = [{"t": "Le chat et le hérisson", "x": "Pompon est un chat roux qui adore dormir au soleil, sur le rebord de la fenêtre. Un matin, il entend un bruit étrange dans le jardin : cela craque et cela souffle. Il se lève doucement, saute dans l'herbe et découvre un petit hérisson caché sous un tas de feuilles mortes. Le hérisson a très peur : il se met en boule et montre tous ses piquants. Pompon comprend qu'il ne doit pas l'effrayer. Il s'assoit à côté de lui sans bouger, les yeux mi-clos. Après un long moment, le hérisson sort enfin son petit museau noir. Les deux animaux restent ensemble tout l'après-midi. Le soir, quand le ciel devient orange, le hérisson repart tranquillement vers la forêt.", "q": [{"q": "De quelle couleur est Pompon ?", "o": ["Roux", "Noir", "Blanc"]}, {"q": "Où était caché le hérisson ?", "o": ["Sous les feuilles", "Dans un arbre", "Dans la maison"]}, {"q": "Que fait le hérisson quand il a peur ?", "o": ["Il se met en boule", "Il s'enfuit en courant", "Il grimpe à un arbre"]}]}, {"t": "La cabane", "x": "Mercredi après-midi, Léa et son frère Max décident de construire une cabane au fond du jardin. Ils ramassent de grandes branches et les attachent avec de la ficelle. Pour le toit, ils posent une vieille bâche verte trouvée dans le garage. Mais il leur manque une porte ! Max a une idée : utiliser la vieille couverture bleue de grand-père. Léa la fixe avec des pinces à linge. Le soir, de gros nuages arrivent et il commence à pleuvoir. Les enfants courent se mettre à l'abri dans leur cabane. Ils restent au sec, mangent des biscuits et écoutent les gouttes qui tapent sur le toit. « C'est la meilleure cabane du monde », dit Max.", "q": [{"q": "Que manquait-il à la cabane ?", "o": ["Une porte", "Un toit", "Une fenêtre"]}, {"q": "De quelle couleur est la couverture ?", "o": ["Bleue", "Rouge", "Verte"]}, {"q": "Avec quoi Léa fixe-t-elle la couverture ?", "o": ["Avec des pinces à linge", "Avec des clous", "Avec de la colle"]}]}, {"t": "Le match", "x": "Samedi matin, l'équipe de football de Nathan joue contre les Lions, l'équipe la plus forte du championnat. Il fait froid et le terrain est plein de boue. À la mi-temps, les Lions mènent 2 à 0. Les joueurs sont tristes et fatigués. L'entraîneur leur donne un peu d'eau et leur dit de garder confiance et de mieux se passer le ballon. En deuxième mi-temps, Nathan reçoit une belle passe et marque un but de la tête. Toute l'équipe crie de joie ! Cinq minutes avant la fin, son ami Hugo tire du pied gauche et marque le deuxième but. Le match se termine sur un score de 2 à 2. Après le match, les deux équipes se serrent la main.", "q": [{"q": "Comment Nathan marque-t-il son but ?", "o": ["De la tête", "Du pied gauche", "Sur penalty"]}, {"q": "Qui a gagné le match ?", "o": ["Personne, c'est un match nul", "Les Lions", "L'équipe de Nathan"]}, {"q": "Comment est le terrain ce jour-là ?", "o": ["Plein de boue", "Couvert de neige", "Tout sec"]}]}, {"t": "Le volcan", "x": "Un volcan est une montagne qui peut cracher de la lave, des cendres et de la fumée. Sous la terre, il fait si chaud que certaines roches fondent. La lave est de la roche tellement chaude qu'elle devient liquide, comme une soupe épaisse et orange. Quand le volcan entre en éruption, la lave sort par le cratère, le grand trou au sommet de la montagne. En coulant, elle refroidit petit à petit et redevient dure comme de la pierre. Les scientifiques qui étudient les volcans s'appellent des volcanologues. En Belgique, il n'y a pas de volcan actif, mais il y en a en Italie, comme l'Etna, le plus haut volcan actif d'Europe.", "q": [{"q": "Qu'est-ce que la lave ?", "o": ["De la roche très chaude devenue liquide", "De l'eau bouillante", "Du sable mouillé"]}, {"q": "Dans quel pays se trouve l'Etna ?", "o": ["En Italie", "En Belgique", "En France"]}, {"q": "Comment s'appelle le grand trou au sommet du volcan ?", "o": ["Le cratère", "Le tunnel", "La grotte"]}]}, {"t": "La boulangerie", "x": "Chaque matin à 5 heures, quand tout le monde dort encore, Monsieur Paul allume le grand four de sa boulangerie. Il mélange la farine, l'eau, le sel et la levure pour faire la pâte. Il prépare d'abord les baguettes, puis les croissants et les pains au chocolat. Bientôt, une bonne odeur remplit toute la rue. À 7 heures, la boulangerie ouvre ses portes. La première cliente est toujours Madame Rose, une vieille dame souriante. Elle achète deux croissants : un pour elle et un pour son chien Biscuit, qui attend sagement devant la porte. Monsieur Paul lui donne parfois un petit morceau de pain en plus pour les oiseaux du parc.", "q": [{"q": "À quelle heure ouvre la boulangerie ?", "o": ["À 7 heures", "À 5 heures", "À 9 heures"]}, {"q": "Comment s'appelle le chien de Madame Rose ?", "o": ["Biscuit", "Caramel", "Pompon"]}, {"q": "Que prépare Monsieur Paul en premier ?", "o": ["Les baguettes", "Les croissants", "Les gâteaux"]}]}, {"t": "Les abeilles", "x": "Les abeilles vivent ensemble dans une ruche, parfois plus de quarante mille ! Chaque abeille a un travail. La reine pond les œufs. Les ouvrières nettoient la ruche, s'occupent des bébés et vont chercher la nourriture. Elles volent de fleur en fleur pour récolter le nectar, un liquide sucré caché au cœur des fleurs. De retour à la ruche, elles transforment ce nectar en miel et le rangent dans de petites cases en cire. En passant d'une fleur à l'autre, elles transportent aussi le pollen, une fine poudre jaune. Cela aide les plantes à faire des fruits. Sans les abeilles, il y aurait beaucoup moins de pommes et de cerises !", "q": [{"q": "Où vivent les abeilles ?", "o": ["Dans une ruche", "Dans un terrier", "Dans un nid d'oiseau"]}, {"q": "Avec quoi fabriquent-elles le miel ?", "o": ["Avec le nectar", "Avec des feuilles", "Avec l'eau de pluie"]}, {"q": "Quel est le travail de la reine ?", "o": ["Elle pond les œufs", "Elle fabrique la cire", "Elle garde la porte"]}]}, {"t": "Le voyage en train", "x": "Pendant les vacances, Zoé part chez sa grand-mère à Namur. C'est la première fois qu'elle prend le train sans ses parents ! La contrôleuse veille sur elle pendant tout le voyage. Dans son sac, Zoé a un livre, une pomme et son doudou lapin. Elle regarde par la fenêtre : elle voit des vaches, une rivière et même un château. Le train s'arrête trois fois avant d'arriver. À chaque arrêt, Zoé vérifie le nom de la gare. Enfin, elle lit « Namur » sur le quai. Sa grand-mère l'attend avec un grand panneau où il est écrit « Bienvenue Zoé ». Zoé court lui faire un gros câlin.", "q": [{"q": "Où va Zoé ?", "o": ["À Namur", "À Liège", "À Bruxelles"]}, {"q": "Qu'est-il écrit sur le panneau ?", "o": ["Bienvenue Zoé", "Bon anniversaire", "Bonjour Namur"]}, {"q": "Combien de fois le train s'arrête-t-il avant d'arriver ?", "o": ["Trois fois", "Une fois", "Dix fois"]}]}, {"t": "Le dragon qui avait froid", "x": "Dans une grotte, au sommet d'une montagne, vivait un petit dragon vert nommé Flamèche. Tous les autres dragons crachaient du feu, mais lui n'y arrivait pas. Sans feu, il avait toujours froid, surtout en hiver. Il grelottait tellement que ses écailles faisaient du bruit. Les enfants du village avaient peur de lui, sauf une fillette appelée Margot. Un jour, elle monte jusqu'à la grotte avec un cadeau : une longue écharpe rouge qu'elle a tricotée elle-même. Flamèche l'enroule autour de son cou. Il a enfin chaud ! Il est si content qu'il éternue… et une petite flamme sort de sa bouche ! Depuis, Margot et Flamèche sont les meilleurs amis du monde.", "q": [{"q": "Quel était le problème du dragon ?", "o": ["Il ne crachait pas de feu", "Il ne savait pas voler", "Il avait toujours faim"]}, {"q": "Que lui offre la fillette ?", "o": ["Une écharpe", "Un bonnet", "Des gants"]}, {"q": "Comment s'appelle la fillette ?", "o": ["Margot", "Zoé", "Emma"]}]}, {"t": "Le potager", "x": "Au printemps, Malik aide son grand-père dans le potager. Ensemble, ils retournent la terre avec une bêche et retirent les cailloux. Puis Malik plante des graines de tomates, de radis et de carottes. Au bout de chaque rang, il plante un petit bâton avec une étiquette pour se souvenir de ce qu'il a semé. Il arrose tous les deux jours avec son arrosoir jaune. Les radis poussent les premiers, après seulement trois semaines. Malik les croque avec un peu de beurre. Les tomates, elles, sont plus lentes : elles mettent tout l'été à devenir bien rouges. En septembre, Malik et son grand-père préparent une grande salade avec les légumes du potager.", "q": [{"q": "Qu'est-ce qui pousse en premier ?", "o": ["Les radis", "Les tomates", "Les carottes"]}, {"q": "Tous les combien Malik arrose-t-il ?", "o": ["Tous les deux jours", "Une fois par semaine", "Jamais"]}, {"q": "Avec qui Malik travaille-t-il au potager ?", "o": ["Avec son grand-père", "Avec sa sœur", "Avec son voisin"]}]}, {"t": "À la piscine", "x": "Aujourd'hui, la classe de Nina va à la piscine en bus. Dans le vestiaire, chacun met son maillot et son bonnet de bain. Avant de nager, tout le monde prend une douche : c'est obligatoire pour garder l'eau propre. Le maître-nageur siffle et réunit les enfants au bord du petit bassin. Il explique comment faire la planche : on s'allonge sur le dos, on respire calmement et on ouvre les bras comme une étoile. Jules a un peu peur, alors il tient une frite en mousse. Nina l'encourage : « Tu vas y arriver ! » À la fin de la séance, Jules lâche la frite et réussit à flotter tout seul. Toute la classe applaudit !", "q": [{"q": "Que fait-on avant de nager ?", "o": ["On prend une douche", "On mange un goûter", "On fait un dessin"]}, {"q": "Pourquoi Jules tient-il une frite en mousse ?", "o": ["Il a un peu peur", "Il a froid", "Il veut jouer"]}, {"q": "Qui encourage Jules ?", "o": ["Nina", "Le maître-nageur", "Sa maman"]}]}, {"t": "Le hibou", "x": "Le hibou est un oiseau qui chasse la nuit. Il a de grands yeux qui voient très bien dans le noir, et des oreilles si fines qu'il entend une souris marcher dans l'herbe. Il ne peut pas bouger ses yeux, mais il peut tourner la tête presque complètement pour regarder derrière lui. Ses plumes sont très douces : quand il vole, il ne fait presque aucun bruit. Il mange surtout des souris, des mulots et de gros insectes. Le jour, il dort caché dans un arbre creux ou dans un vieux grenier. Sur sa tête, il a deux petites touffes de plumes qui ressemblent à des oreilles : c'est comme ça qu'on le reconnaît de la chouette.", "q": [{"q": "Quand le hibou chasse-t-il ?", "o": ["La nuit", "Le matin", "À midi"]}, {"q": "Où dort-il pendant la journée ?", "o": ["Dans un arbre creux ou un grenier", "Dans l'eau", "Sous la terre"]}, {"q": "Pourquoi le hibou vole-t-il sans bruit ?", "o": ["Ses plumes sont très douces", "Il vole très lentement", "Il ne bat pas des ailes"]}]}, {"t": "Le gâteau d'anniversaire", "x": "Dimanche, c'est l'anniversaire de papa. Emma et sa maman veulent lui faire une surprise. Pendant que papa est parti faire du vélo, elles préparent un gâteau au chocolat. Emma casse les œufs, verse le sucre et mélange la farine avec une grande cuillère en bois. Maman fait fondre le chocolat avec le beurre. Pendant la cuisson, la cuisine sent très bon. Emma en profite pour dessiner une jolie carte avec un vélo et des cœurs. Ensuite, elle décore le gâteau avec des petits bonbons de toutes les couleurs. Le soir, papa souffle ses bougies, goûte une part et dit que c'est le meilleur gâteau du monde.", "q": [{"q": "Quel gâteau préparent-elles ?", "o": ["Au chocolat", "Aux fraises", "Au citron"]}, {"q": "Que fait Emma pendant la cuisson ?", "o": ["Elle dessine une carte", "Elle fait ses devoirs", "Elle fait une sieste"]}, {"q": "Où est papa pendant qu'elles préparent le gâteau ?", "o": ["Il fait du vélo", "Il est au travail", "Il dort"]}]}];
+TEXTS.push(
+{"t": "Le phare", "x": "Au bord de la mer, sur un rocher, se dresse un grand phare blanc et rouge. Le gardien s'appelle Yves. Chaque soir, il monte les cent vingt marches de l'escalier pour allumer la grande lampe. La lumière tourne toute la nuit pour prévenir les bateaux qu'il y a des rochers dangereux. Un soir de tempête, Yves aperçoit un petit bateau de pêche qui se dirige droit vers les rochers. Il fait clignoter la lampe très vite. Le pêcheur comprend le signal et change de direction juste à temps. Le lendemain, il vient remercier Yves avec un panier de poissons frais.", "q": [{"q": "De quelles couleurs est le phare ?", "o": ["Blanc et rouge", "Bleu et blanc", "Tout noir"]}, {"q": "Combien de marches y a-t-il ?", "o": ["Cent vingt", "Vingt", "Mille"]}, {"q": "Que lui offre le pêcheur ?", "o": ["Un panier de poissons", "Un bateau", "Une lampe"]}]},
+{"t": "Le chien perdu", "x": "En rentrant de l'école, Inès trouve un petit chien tout mouillé devant la boulangerie. Il porte un collier bleu, mais il n'y a pas de nom dessus. Il tremble de froid. Inès le prend dans ses bras et le ramène à la maison. Papa le sèche avec une serviette et lui donne un bol d'eau. Ensuite, ils vont chez le vétérinaire. Avec une petite machine, le vétérinaire lit la puce cachée sous la peau du chien. Il trouve le numéro de téléphone du propriétaire. Une heure plus tard, un garçon arrive en courant : « Filou ! Je t'ai cherché partout ! » Pour dire merci, il invite Inès à promener Filou au parc.", "q": [{"q": "Où Inès trouve-t-elle le chien ?", "o": ["Devant la boulangerie", "Au parc", "Dans l'école"]}, {"q": "Comment le vétérinaire trouve-t-il le propriétaire ?", "o": ["Grâce à la puce", "Grâce au collier", "Grâce à une affiche"]}, {"q": "Comment s'appelle le chien ?", "o": ["Filou", "Biscuit", "Pompon"]}]},
+{"t": "Les manchots", "x": "Les manchots sont des oiseaux qui ne savent pas voler. Par contre, ce sont de très bons nageurs ! Sous l'eau, leurs ailes deviennent des nageoires et ils filent très vite pour attraper des poissons. Le manchot empereur vit en Antarctique, l'endroit le plus froid de la Terre. Pour se protéger du vent glacé, les manchots se serrent les uns contre les autres et forment un grand groupe. Ils changent de place à tour de rôle pour que chacun puisse aller au chaud, au milieu. Chez le manchot empereur, c'est le papa qui garde l'œuf au chaud sur ses pattes pendant tout l'hiver.", "q": [{"q": "Que ne savent pas faire les manchots ?", "o": ["Voler", "Nager", "Marcher"]}, {"q": "Où vit le manchot empereur ?", "o": ["En Antarctique", "En Afrique", "En Belgique"]}, {"q": "Qui garde l'œuf au chaud ?", "o": ["Le papa", "La maman", "Le grand frère"]}]},
+{"t": "La sortie au zoo", "x": "Jeudi, la classe de Tom part au zoo. Le premier animal qu'ils voient est la girafe. Elle est si grande qu'elle mange les feuilles tout en haut des arbres. Ensuite, ils s'arrêtent devant les singes. Un petit singe fait des grimaces et tous les enfants rient. À midi, ils pique-niquent près du bassin des otaries. Tom partage ses chips avec son ami Lucas. L'après-midi, le soigneur leur montre comment il nourrit les otaries avec des poissons. Avant de repartir, la maîtresse demande à chacun de dessiner son animal préféré. Tom dessine le petit singe qui faisait des grimaces.", "q": [{"q": "Quel est le premier animal qu'ils voient ?", "o": ["La girafe", "Le lion", "L'éléphant"]}, {"q": "Où pique-niquent-ils ?", "o": ["Près du bassin des otaries", "Devant les singes", "Dans le bus"]}, {"q": "Quel animal Tom dessine-t-il ?", "o": ["Le petit singe", "La girafe", "Une otarie"]}]},
+{"t": "La planète Mars", "x": "Mars est une planète voisine de la Terre. On l'appelle la planète rouge, car son sol est couvert d'une poussière de couleur rouille. Sur Mars, il fait très froid et on ne peut pas respirer sans combinaison spéciale. Une journée sur Mars dure un peu plus longtemps qu'une journée sur la Terre. Les scientifiques y ont envoyé des robots qui roulent sur le sol, prennent des photos et étudient les cailloux. Ils cherchent à savoir s'il y avait de l'eau il y a très longtemps. Peut-être qu'un jour, des astronautes marcheront sur Mars !", "q": [{"q": "Comment appelle-t-on Mars ?", "o": ["La planète rouge", "La planète bleue", "La planète géante"]}, {"q": "Qu'est-ce qu'on a envoyé sur Mars ?", "o": ["Des robots", "Des chiens", "Des avions"]}, {"q": "Que cherchent les scientifiques ?", "o": ["S'il y avait de l'eau", "De l'or", "Des extraterrestres"]}]},
+{"t": "Le cerf-volant", "x": "Dimanche, il y a beaucoup de vent. Papi propose à Sami de fabriquer un cerf-volant. Ils prennent deux baguettes de bois, du papier jaune et une longue ficelle. Sami dessine un grand soleil souriant sur le papier. Papi accroche une queue faite de petits nœuds de tissu. Ensuite, ils vont sur la colline derrière la maison. Sami court contre le vent et le cerf-volant monte, monte, monte ! Il danse dans le ciel au-dessus des arbres. Tout à coup, un coup de vent le fait tomber dans un buisson. Heureusement, il n'est pas cassé. Sami le relance aussitôt.", "q": [{"q": "De quelle couleur est le papier ?", "o": ["Jaune", "Rouge", "Vert"]}, {"q": "Que dessine Sami sur le cerf-volant ?", "o": ["Un soleil", "Un dragon", "Une maison"]}, {"q": "Où tombe le cerf-volant ?", "o": ["Dans un buisson", "Dans la rivière", "Sur le toit"]}]},
+{"t": "La tortue de Lou", "x": "Lou a une tortue de terre qui s'appelle Caramel. Caramel a déjà quarante ans : elle était à la grand-mère de Lou ! Une tortue peut vivre très, très longtemps. Caramel mange des feuilles de pissenlit, de la salade et parfois un morceau de fraise, qu'elle adore. Elle n'a pas de dents, mais un bec dur qui coupe les feuilles. Quand l'hiver arrive, Caramel s'endort dans une caisse remplie de terre et de feuilles. Elle dort pendant plusieurs mois. Au printemps, Lou guette le moment où sa petite tête sort enfin de la caisse.", "q": [{"q": "Quel âge a Caramel ?", "o": ["Quarante ans", "Quatre ans", "Cent ans"]}, {"q": "Que fait Caramel en hiver ?", "o": ["Elle dort", "Elle nage", "Elle voyage"]}, {"q": "Quel fruit Caramel adore-t-elle ?", "o": ["La fraise", "La banane", "La pomme"]}]},
+{"t": "Le marché", "x": "Le samedi matin, Hugo accompagne sa maman au marché. Il y a beaucoup de bruit et de couleurs. Le marchand de fruits crie : « Mes belles pommes ! » Hugo a une liste de courses et il coche ce qu'ils achètent. D'abord, un kilo de carottes et une salade. Ensuite, du fromage chez la fromagère, qui lui fait goûter un petit morceau. Hugo trouve qu'il sent fort, mais qu'il est délicieux. Pour finir, ils achètent un bouquet de tulipes pour mettre sur la table. Sur le chemin du retour, Hugo porte le sac le plus léger : celui avec les fleurs.", "q": [{"q": "Quand vont-ils au marché ?", "o": ["Le samedi matin", "Le lundi soir", "Le dimanche midi"]}, {"q": "Que goûte Hugo ?", "o": ["Du fromage", "Une pomme", "Du chocolat"]}, {"q": "Quelles fleurs achètent-ils ?", "o": ["Des tulipes", "Des roses", "Des tournesols"]}]},
+{"t": "La neige", "x": "Ce matin, quand Chloé ouvre les volets, tout est blanc dehors : il a neigé toute la nuit ! Elle s'habille vite avec son bonnet, ses gants et ses bottes. Avec son frère Noé, elle construit un grand bonhomme de neige. Ils font trois boules : une grosse, une moyenne et une petite. Pour le nez, ils prennent une carotte, et pour les yeux, deux cailloux noirs. Noé lui met une vieille écharpe de papa. Ensuite, ils font une bataille de boules de neige avec les voisins. Quand ils rentrent, leurs joues sont toutes rouges. Maman leur prépare un grand bol de chocolat chaud.", "q": [{"q": "Avec quoi font-ils le nez ?", "o": ["Une carotte", "Un bouchon", "Une branche"]}, {"q": "Combien de boules font-ils ?", "o": ["Trois", "Deux", "Cinq"]}, {"q": "Que boivent-ils en rentrant ?", "o": ["Du chocolat chaud", "Du jus d'orange", "De la soupe"]}]},
+{"t": "Les dinosaures", "x": "Les dinosaures ont vécu sur la Terre il y a très, très longtemps, bien avant les humains. Certains étaient énormes, comme le diplodocus, qui avait un cou aussi long qu'un camion. Il mangeait seulement des plantes. D'autres étaient de terribles chasseurs, comme le tyrannosaure, avec ses grandes dents pointues. Il y avait aussi des dinosaures pas plus grands qu'une poule. On sait tout cela grâce aux fossiles : des os transformés en pierre que l'on retrouve dans le sol. Les scientifiques qui les étudient s'appellent des paléontologues. Aujourd'hui, les oiseaux sont les cousins des dinosaures !", "q": [{"q": "Que mangeait le diplodocus ?", "o": ["Des plantes", "Des poissons", "D'autres dinosaures"]}, {"q": "Qu'est-ce qu'un fossile ?", "o": ["Un os transformé en pierre", "Un œuf frais", "Une plante géante"]}, {"q": "Quels animaux sont les cousins des dinosaures ?", "o": ["Les oiseaux", "Les chats", "Les poissons"]}]},
+{"t": "Le tournoi de judo", "x": "Aujourd'hui, Arthur participe à son premier tournoi de judo. Il met son kimono blanc et sa ceinture jaune. Dans le gymnase, il y a beaucoup d'enfants et de parents dans les tribunes. Arthur a un peu le trac. Son professeur lui dit : « Respire bien et fais ce que tu as appris. » Avant chaque combat, les judokas se saluent. Arthur gagne son premier combat grâce à une belle prise. Il perd le deuxième, mais il se relève et salue son adversaire avec le sourire. À la fin de la journée, il reçoit une médaille de bronze. Il est très fier !", "q": [{"q": "De quelle couleur est la ceinture d'Arthur ?", "o": ["Jaune", "Noire", "Verte"]}, {"q": "Que font les judokas avant chaque combat ?", "o": ["Ils se saluent", "Ils chantent", "Ils courent"]}, {"q": "Quelle médaille reçoit Arthur ?", "o": ["Le bronze", "L'or", "L'argent"]}]},
+{"t": "La forêt en automne", "x": "En automne, la forêt change de couleur. Les feuilles des arbres deviennent jaunes, orange et rouges, puis elles tombent sur le sol. Les écureuils sont très occupés : ils ramassent des noisettes et des glands et les cachent un peu partout pour l'hiver. Parfois, ils oublient leurs cachettes, et une graine devient un jeune arbre. Les hérissons préparent un nid de feuilles pour dormir. Dans les sous-bois, on trouve des champignons de toutes les formes. Attention : il ne faut jamais les manger sans demander à un adulte qui s'y connaît, car certains sont dangereux.", "q": [{"q": "Que cachent les écureuils ?", "o": ["Des noisettes et des glands", "Des cailloux", "Des feuilles"]}, {"q": "Que se passe-t-il quand ils oublient une cachette ?", "o": ["Un jeune arbre pousse", "Le hérisson la mange", "Il pleut"]}, {"q": "Que faut-il faire avec les champignons ?", "o": ["Demander à un adulte", "Les manger tout de suite", "Les jeter dans l'eau"]}]},
+{"t": "Le robot de Jade", "x": "Pour la fête de l'école, Jade construit un robot avec des boîtes en carton. Le corps est une grande boîte à chaussures et la tête, une boîte de céréales. Pour les yeux, elle colle deux bouchons de bouteille. Son papa l'aide à installer une petite lampe qui s'allume sur le nez quand on appuie sur un bouton. Jade peint le robot en argent et l'appelle Bip-Bop. Le jour de la fête, tout le monde veut appuyer sur le bouton. Le directeur dit que c'est le robot le plus rigolo de l'école. Jade gagne le prix de l'invention.", "q": [{"q": "Avec quoi Jade fait-elle les yeux ?", "o": ["Des bouchons", "Des boutons", "Des billes"]}, {"q": "Comment s'appelle le robot ?", "o": ["Bip-Bop", "Robi", "Zap"]}, {"q": "Quel prix gagne Jade ?", "o": ["Le prix de l'invention", "Le prix du dessin", "Le prix de la course"]}]},
+{"t": "La baleine bleue", "x": "La baleine bleue est le plus grand animal du monde. Elle est encore plus longue qu'un bus scolaire ! Pourtant, elle ne mange que de minuscules crevettes appelées krill. Elle ouvre son immense bouche, avale beaucoup d'eau, puis la filtre à travers des fanons, comme une grande passoire. La baleine n'est pas un poisson : c'est un mammifère. Elle doit remonter à la surface pour respirer. Quand elle souffle par le trou sur sa tête, on voit un grand jet d'eau. Les baleines communiquent entre elles avec des chants que l'on peut entendre très loin sous la mer.", "q": [{"q": "Que mange la baleine bleue ?", "o": ["Du krill", "Des requins", "Des algues"]}, {"q": "Pourquoi remonte-t-elle à la surface ?", "o": ["Pour respirer", "Pour dormir", "Pour jouer"]}, {"q": "Comment les baleines communiquent-elles ?", "o": ["Avec des chants", "Avec des lumières", "Avec des bulles"]}]},
+{"t": "Le pique-nique", "x": "Il fait beau, alors la famille de Rayan décide de pique-niquer au bord du lac. Maman prépare des sandwichs au jambon, papa emporte une salade de pâtes, et Rayan choisit les fruits : des abricots et des cerises. Au bord de l'eau, ils étendent une grande nappe à carreaux. Pendant le repas, une cane s'approche avec ses canetons. Rayan voudrait leur donner du pain, mais papa explique que ce n'est pas bon pour eux. Après le repas, Rayan fait des ricochets avec des cailloux plats. Son record : cinq rebonds sur l'eau !", "q": [{"q": "Quels fruits Rayan choisit-il ?", "o": ["Des abricots et des cerises", "Des pommes et des poires", "Des bananes"]}, {"q": "Quel animal s'approche ?", "o": ["Une cane", "Un chien", "Un cygne"]}, {"q": "Combien de rebonds fait son meilleur ricochet ?", "o": ["Cinq", "Deux", "Dix"]}]},
+{"t": "Le château fort", "x": "Au Moyen Âge, les seigneurs vivaient dans des châteaux forts. Ces châteaux avaient des murs très épais et de hautes tours pour surveiller les alentours. Tout autour, il y avait souvent un fossé rempli d'eau. Pour entrer, il fallait passer sur le pont-levis, un pont que l'on pouvait relever avec des chaînes en cas d'attaque. Dans la grande salle, on organisait des banquets avec des musiciens. Les chevaliers s'entraînaient dans la cour avec des épées et des boucliers. En Belgique, on peut encore visiter de beaux châteaux, comme celui de Bouillon.", "q": [{"q": "Comment s'appelle le pont que l'on peut relever ?", "o": ["Le pont-levis", "Le pont-tour", "Le pont-roulant"]}, {"q": "Que trouvait-on autour du château ?", "o": ["Un fossé rempli d'eau", "Un parking", "Une plage"]}, {"q": "Quel château peut-on visiter en Belgique ?", "o": ["Celui de Bouillon", "Celui de Paris", "Celui de Rome"]}]},
+{"t": "L'arc-en-ciel", "x": "Après la pluie, quand le soleil revient, on peut parfois voir un arc-en-ciel. Pour cela, il faut avoir le soleil dans le dos et la pluie devant soi. La lumière du soleil semble blanche, mais en réalité, elle est faite de plusieurs couleurs. Quand elle traverse les gouttes de pluie, ces couleurs se séparent. On en compte sept : rouge, orange, jaune, vert, bleu, indigo et violet. Le rouge est toujours en haut. Parfois, on a de la chance et on voit même deux arcs-en-ciel l'un au-dessus de l'autre ! On peut aussi en fabriquer un avec un tuyau d'arrosage.", "q": [{"q": "Où doit être le soleil pour voir un arc-en-ciel ?", "o": ["Dans le dos", "Devant soi", "Sous ses pieds"]}, {"q": "Combien de couleurs compte-t-on ?", "o": ["Sept", "Trois", "Dix"]}, {"q": "Quelle couleur est toujours en haut ?", "o": ["Le rouge", "Le bleu", "Le vert"]}]},
+{"t": "Le nouvel élève", "x": "Lundi, un nouvel élève arrive dans la classe de Mila. Il s'appelle Kenji et il vient du Japon. Il ne parle pas encore bien le français et il est timide. À la récréation, il reste seul près du mur. Mila va le voir et lui propose de jouer au ballon. Kenji sourit et accepte. Il est très fort pour jongler ! Le lendemain, il apprend à toute la classe à dire bonjour en japonais : « Konnichiwa ». Il leur montre aussi comment plier une feuille pour faire une grue en papier. Très vite, Kenji a plein de copains.", "q": [{"q": "D'où vient Kenji ?", "o": ["Du Japon", "De Chine", "D'Italie"]}, {"q": "Que propose Mila à Kenji ?", "o": ["De jouer au ballon", "De lire un livre", "De faire un dessin"]}, {"q": "Que fabrique-t-il avec une feuille ?", "o": ["Une grue en papier", "Un avion", "Un bateau"]}]},
+{"t": "Les fourmis", "x": "Les fourmis sont de tout petits insectes, mais elles sont très fortes : une fourmi peut porter un objet beaucoup plus lourd qu'elle. Elles vivent en groupe dans une fourmilière, sous la terre ou sous une pierre. Dans la fourmilière, il y a des couloirs et de nombreuses salles : une pour la reine, une pour les œufs, une pour la nourriture. Quand une fourmi trouve à manger, elle laisse une trace d'odeur sur le chemin du retour. Les autres fourmis suivent cette odeur pour trouver la nourriture à leur tour. C'est pour cela qu'on les voit souvent marcher en file.", "q": [{"q": "Où vivent les fourmis ?", "o": ["Dans une fourmilière", "Dans une ruche", "Dans un nid"]}, {"q": "Que laisse une fourmi sur son chemin ?", "o": ["Une trace d'odeur", "Des miettes", "Des petits cailloux"]}, {"q": "Pourquoi marchent-elles en file ?", "o": ["Elles suivent l'odeur", "Elles ont peur", "Elles jouent"]}]},
+{"t": "La fête foraine", "x": "Ce soir, Léo va à la fête foraine avec son oncle Max. Il y a des lumières partout et une musique joyeuse. D'abord, ils montent dans la grande roue. Tout en haut, Léo voit toute la ville et même sa maison. Ensuite, ils font les autos tamponneuses : bing, bang, boum ! Léo rit tellement qu'il a mal au ventre. Au stand de pêche aux canards, il gagne une peluche en forme de dauphin. Pour finir, son oncle lui achète une barbe à papa rose. Elle est si grande qu'elle colle partout sur son nez !", "q": [{"q": "Avec qui Léo va-t-il à la fête ?", "o": ["Avec son oncle", "Avec sa sœur", "Avec sa maîtresse"]}, {"q": "Que gagne Léo ?", "o": ["Une peluche dauphin", "Un ballon", "Un poisson rouge"]}, {"q": "De quelle couleur est la barbe à papa ?", "o": ["Rose", "Bleue", "Blanche"]}]},
+{"t": "Le cœur", "x": "Pose ta main sur ta poitrine, un peu à gauche : tu sens ton cœur battre ? Le cœur est un muscle de la taille de ton poing. Il fonctionne comme une pompe : il envoie le sang dans tout le corps, par des tuyaux appelés vaisseaux sanguins. Le sang transporte l'oxygène et la nourriture dont ton corps a besoin. Quand tu cours ou que tu sautes, ton cœur bat plus vite, car tes muscles ont besoin de plus d'énergie. Quand tu dors, il bat plus lentement. Pour garder un cœur en bonne santé, il faut bouger et manger équilibré.", "q": [{"q": "De quelle taille est le cœur ?", "o": ["De la taille de ton poing", "De la taille d'un ballon", "De la taille d'un petit pois"]}, {"q": "Comment s'appellent les tuyaux du sang ?", "o": ["Les vaisseaux sanguins", "Les os", "Les cheveux"]}, {"q": "Quand le cœur bat-il plus vite ?", "o": ["Quand tu cours", "Quand tu dors", "Quand tu lis"]}]},
+{"t": "La sorcière gentille", "x": "Dans une petite maison au bout du village vivait une sorcière nommée Zouzou. Elle avait un chapeau pointu violet et un chat noir appelé Réglisse. Mais Zouzou n'était pas une méchante sorcière : ses potions servaient à faire pousser les fleurs et à guérir les rhumes. Un jour, elle se trompe de bouteille et sa potion transforme Réglisse en chat rose à pois verts ! Réglisse est furieux. Zouzou cherche dans son grand livre de recettes et prépare vite une nouvelle potion. Le lendemain matin, Réglisse est redevenu tout noir… sauf le bout de sa queue, qui est resté rose.", "q": [{"q": "Comment s'appelle le chat ?", "o": ["Réglisse", "Caramel", "Pompon"]}, {"q": "À quoi servent les potions de Zouzou ?", "o": ["À faire pousser les fleurs et guérir", "À faire peur aux enfants", "À faire voler les balais"]}, {"q": "Quelle partie du chat reste rose ?", "o": ["Le bout de la queue", "Les oreilles", "Les pattes"]}]},
+{"t": "Le vélo", "x": "Pour son anniversaire, Lina a reçu un vélo vert. Mais elle ne sait pas encore rouler sans les petites roues. Samedi, papa enlève les petites roues et l'emmène sur la place, où le sol est bien plat. Lina met son casque. Papa tient la selle et court à côté d'elle. « Regarde devant toi et pédale ! » dit-il. Au début, le vélo penche à droite, puis à gauche. Lina tombe deux fois, mais elle se relève. Au troisième essai, papa lâche la selle sans le dire. Lina roule toute seule jusqu'au bout de la place ! Quand elle s'en rend compte, elle crie de joie.", "q": [{"q": "De quelle couleur est le vélo ?", "o": ["Vert", "Rouge", "Jaune"]}, {"q": "Combien de fois Lina tombe-t-elle ?", "o": ["Deux fois", "Jamais", "Cinq fois"]}, {"q": "Que fait papa au troisième essai ?", "o": ["Il lâche la selle", "Il remet les petites roues", "Il rentre à la maison"]}]},
+{"t": "Le soleil", "x": "Le soleil est une étoile, comme celles que l'on voit la nuit. Il nous paraît plus gros et plus brillant parce qu'il est beaucoup plus proche de nous. C'est une énorme boule de gaz très chaude. Sans le soleil, il n'y aurait pas de vie sur la Terre : il nous donne la lumière et la chaleur, et il aide les plantes à pousser. La Terre tourne autour du soleil en une année. Elle tourne aussi sur elle-même en un jour : c'est pour cela qu'il y a le jour et la nuit. Attention : il ne faut jamais regarder le soleil directement, cela abîme les yeux.", "q": [{"q": "Qu'est-ce que le soleil ?", "o": ["Une étoile", "Une planète", "Une lune"]}, {"q": "En combien de temps la Terre tourne-t-elle autour du soleil ?", "o": ["Une année", "Un jour", "Une semaine"]}, {"q": "Pourquoi ne faut-il pas regarder le soleil ?", "o": ["Cela abîme les yeux", "Cela donne faim", "Cela fait éternuer"]}]},
+{"t": "Les crêpes de Mamie", "x": "Le mercredi, Nora va chez Mamie pour faire des crêpes. Mamie verse la farine dans un grand saladier et fait un petit trou au milieu, comme un volcan. Nora y casse trois œufs. Ensuite, elles ajoutent le lait petit à petit en mélangeant avec un fouet pour éviter les grumeaux. Il faut laisser reposer la pâte une heure. Pendant ce temps, Mamie raconte des histoires de quand elle était petite. Enfin, c'est le moment de cuire les crêpes ! Mamie fait sauter la première crêpe très haut… et elle retombe parfaitement dans la poêle. Nora mange la sienne avec du sucre.", "q": [{"q": "Combien d'œufs Nora casse-t-elle ?", "o": ["Trois", "Un", "Six"]}, {"q": "Pourquoi mélange-t-on avec un fouet ?", "o": ["Pour éviter les grumeaux", "Pour faire du bruit", "Pour refroidir la pâte"]}, {"q": "Avec quoi Nora mange-t-elle sa crêpe ?", "o": ["Du sucre", "Du fromage", "De la confiture"]}]},
+{"t": "Les grenouilles", "x": "Au printemps, dans la mare, les grenouilles pondent des centaines d'œufs entourés d'une gelée transparente. Quelques jours plus tard, de petits têtards sortent des œufs. Ils ressemblent à des poissons avec une grosse tête et une longue queue. Ils respirent sous l'eau comme les poissons. Petit à petit, des pattes arrière poussent, puis des pattes avant. La queue rétrécit jusqu'à disparaître. Au bout de quelques semaines, le têtard est devenu une petite grenouille qui peut sortir de l'eau et respirer l'air. Elle attrape les insectes avec sa longue langue collante.", "q": [{"q": "Comment s'appellent les bébés grenouilles ?", "o": ["Des têtards", "Des chatons", "Des poussins"]}, {"q": "Quelles pattes poussent en premier ?", "o": ["Les pattes arrière", "Les pattes avant", "Toutes en même temps"]}, {"q": "Avec quoi la grenouille attrape-t-elle les insectes ?", "o": ["Sa langue collante", "Ses pattes", "Sa queue"]}]},
+{"t": "La boîte mystère", "x": "En rangeant le grenier, Lucas et sa sœur Alice trouvent une vieille boîte en métal fermée par un cadenas. Sur le couvercle, on peut lire : « Ne pas ouvrir avant 2030 ». Ils descendent la montrer à papa. Papa éclate de rire : c'est une boîte à souvenirs qu'il a remplie quand il avait leur âge ! Il a oublié le code du cadenas, mais il pense que c'est la date de son anniversaire. Ils essaient : le cadenas s'ouvre ! Dedans, il y a une photo de classe, une petite voiture, une lettre et des billes. Alice propose de faire leur propre boîte pour leurs enfants.", "q": [{"q": "Où trouvent-ils la boîte ?", "o": ["Dans le grenier", "Dans le jardin", "À la cave"]}, {"q": "Qui a rempli la boîte ?", "o": ["Papa", "Mamie", "Le voisin"]}, {"q": "Quel est le code du cadenas ?", "o": ["La date d'anniversaire de papa", "1234", "Le numéro de la maison"]}]},
+{"t": "Le basket", "x": "Le basket a été inventé il y a plus de cent ans par un professeur de sport. Il voulait un jeu que ses élèves pourraient pratiquer à l'intérieur pendant l'hiver. Au début, les paniers étaient de vrais paniers à pêches, et il fallait monter sur une échelle pour récupérer le ballon à chaque point ! Aujourd'hui, une équipe compte cinq joueurs sur le terrain. On fait avancer le ballon en dribblant, c'est-à-dire en le faisant rebondir avec une main. Un panier vaut deux points, et trois points s'il est marqué de loin, derrière la ligne.", "q": [{"q": "Pourquoi le basket a-t-il été inventé ?", "o": ["Pour jouer à l'intérieur en hiver", "Pour jouer à la plage", "Pour jouer dans l'eau"]}, {"q": "Combien de joueurs par équipe sur le terrain ?", "o": ["Cinq", "Onze", "Deux"]}, {"q": "Que vaut un panier marqué de loin ?", "o": ["Trois points", "Un point", "Dix points"]}]}
+);
 let LECT = null;
-const lectIdx = () => Math.floor((pISO(TODAY) - new Date(2026, 0, 1)) / 864e5) % TEXTS.length;
 const lectOpts = (q, n) => q.o.map((o, i) => ({ o, ok: i === 0 })).sort((a, b) => ((a.o.length * 7 + n * 3) % 5) - ((b.o.length * 7 + n * 3) % 5));
+/* Lecture adaptée à la dyslexie : syllabes en couleurs alternées, lettres muettes en gris */
+const SYLC = () => { try { return localStorage.getItem('famille-syl') !== '0'; } catch (e) { return true; } };
+const VOY = 'aeiouyàâäéèêëîïôöùûüœæ', INSEP = ['bl', 'cl', 'fl', 'gl', 'pl', 'br', 'cr', 'dr', 'fr', 'gr', 'pr', 'tr', 'vr', 'ch', 'ph', 'th', 'gn', 'qu', 'gu'];
+function sylCut(w) {
+  const lw = w.toLowerCase(), n = lw.length, v = [];
+  for (let i = 0; i < n; i++) {
+    const c = lw[i], pv = lw[i - 1] || '', nx = lw[i + 1] || ''; let isV = VOY.includes(c);
+    if (c === 'y' && VOY.includes(pv) && nx && VOY.includes(nx)) isV = false;
+    if (c === 'u' && (pv === 'q' || (pv === 'g' && nx && 'eéèêiîy'.includes(nx)))) isV = false;
+    v.push(isV);
+  }
+  const nuc = [];
+  for (let i = 0; i < n;) {
+    if (!v[i]) { i++; continue; }
+    let j = i + 1;
+    while (j < n && v[j] && !'ëïü'.includes(lw[j]) && !(lw[j - 1] === 'é' && lw[j] !== 'e') && !('éè'.includes(lw[j]) && lw[j - 1] !== 'i')) j++;
+    nuc.push([i, j]); i = j;
+  }
+  if (nuc.length < 2) return [w];
+  const cut = [0];
+  for (let k = 0; k < nuc.length - 1; k++) { const a = nuc[k][1], b = nuc[k + 1][0]; cut.push(b - a <= 1 ? a : INSEP.includes(lw.slice(b - 2, b)) ? b - 2 : b - 1); }
+  cut.push(n);
+  return cut.slice(0, -1).map((c, i) => w.slice(c, cut[i + 1])).filter(Boolean);
+}
+function sylHtml(txt, st) {
+  return String(txt).split(/([A-Za-zÀ-ÖØ-öø-ÿœŒæÆ]+)/).map((seg, idx) => {
+    if (idx % 2 === 0) return esc(seg);
+    const ps = sylCut(seg);
+    return '<span class="w">' + ps.map((s, i) => {
+      let h = esc(s);
+      if (ps.length > 1 && i === ps.length - 1) { const m = s.match(/^(.*[^aeiouyàâäéèêëîïôöùûüœæ])(e|es)$/i); if (m) h = esc(m[1]) + '<i class="mu">' + esc(m[2]) + '</i>'; }
+      return `<span class="s${st.n++ % 2 + 1}">${h}</span>`;
+    }).join('') + '</span>';
+  }).join('');
+}
+const lectTxt = txt => SYLC() ? sylHtml(txt, { n: 0 }) : esc(txt);
+function say(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; u.rate = .85; const vo = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (vo) u.voice = vo; speechSynthesis.speak(u); } catch (e) {} }
+const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+/* Une histoire différente à chaque fois : on ne revoit un texte qu'une fois tous les autres lus */
+function lectPick(p) {
+  const all = S.settings.lect || {}, me = Object.assign({ seen: [] }, all[p]);
+  if (me.d === TODAY && TEXTS[me.i] && !me.seen.includes(me.i)) return me.i;
+  let pool = TEXTS.map((x, i) => i).filter(i => !me.seen.includes(i));
+  if (!pool.length) { me.seen = []; pool = TEXTS.map((x, i) => i).filter(i => i !== me.i); }
+  me.i = pool[Math.floor(Math.random() * pool.length)]; me.d = TODAY;
+  S.settings.lect = Object.assign({}, all, { [p]: me }); save(); return me.i;
+}
+function lectSeen(p, i) { const all = S.settings.lect || {}, me = Object.assign({ seen: [] }, all[p]); if (!me.seen.includes(i)) me.seen = me.seen.concat(i); S.settings.lect = Object.assign({}, all, { [p]: me }); }
 function lectView() {
-  const L = LECT, T = TEXTS[L.i], pc = PEOPLE[L.p].c;
-  const text = `<div class="ltext">${esc(T.x)}</div>`;
-  if (L.step === 'read') return openModal(`<div class="lect" style="--pc:${pc}"><div class="lhead">${J.bookr}<span><small>Ma lecture du jour</small><b>${esc(T.t)}</b></span></div>${text}<button class="gobtn" data-a="lRead">J’ai fini de lire !</button><button class="sbtn wide" data-a="close">Plus tard</button></div>`);
+  const L = LECT, T = TEXTS[L.i], pc = PEOPLE[L.p].c, on = SYLC();
+  const text = `<div class="ltext${on ? ' dys' : ''}">${lectTxt(T.x)}</div>`;
+  const tools = `<div class="ltools"><button class="sbtn sm" data-a="lSyl">🎨 Syllabes ${on ? 'en couleur' : 'normales'}</button><button class="sbtn sm" data-a="lSay">🔊 Écouter</button></div>`;
+  if (L.step === 'read') return openModal(`<div class="lect" style="--pc:${pc}"><div class="lhead">${J.bookr}<span><small>Ma lecture du jour</small><b>${lectTxt(T.t)}</b></span></div>${tools}${text}<button class="gobtn" data-a="lRead">J’ai fini de lire !</button><button class="sbtn wide" data-a="close">Plus tard</button></div>`);
   const q = T.q[L.step], opts = lectOpts(q, L.step);
-  openModal(`<div class="lect" style="--pc:${pc}"><div class="lhead">${J.bookr}<span><small>Question ${L.step + 1} sur ${T.q.length}</small><b>${esc(q.q)}</b></span></div>
-  <div class="lopts">${opts.map(x => `<button class="lopt${L.bad === x.o ? ' bad' : ''}" data-a="lAns" data-ok="${x.ok ? 1 : 0}" data-o="${esc(x.o)}">${esc(x.o)}</button>`).join('')}</div>
+  openModal(`<div class="lect" style="--pc:${pc}"><div class="lhead">${J.bookr}<span><small>Question ${L.step + 1} sur ${T.q.length}</small><b class="${on ? 'dys' : ''}">${lectTxt(q.q)}</b></span></div>${tools}
+  <div class="lopts">${opts.map(x => `<button class="lopt${on ? ' dys' : ''}${L.bad === x.o ? ' bad' : ''}" data-a="lAns" data-ok="${x.ok ? 1 : 0}" data-o="${esc(x.o)}">${lectTxt(x.o)}</button>`).join('')}</div>
   ${L.bad ? '<p class="lmsg">Presque ! Relis le texte pour trouver 👀</p>' : ''}
   ${L.show || L.bad ? text : '<button class="linkbtn" data-a="lShow">Relire le texte</button>'}</div>`);
 }
-function openLect(p) { LECT = { p, i: lectIdx(), step: 'read', bad: null, show: false }; lectView(); }
+function openLect(p) { LECT = { p, i: lectPick(p), step: 'read', bad: null, show: false }; lectView(); }
 function coinFly(x, y, txt) {
   const el = document.createElement('div'); el.className = 'fly'; el.innerHTML = `${COIN}<b>${txt}</b>`; el.style.left = (x - 30) + 'px'; el.style.top = (y - 30) + 'px'; document.body.appendChild(el); setTimeout(() => el.remove(), 1100);
 }
@@ -807,7 +885,23 @@ function motCard(p) {
 }
 
 /* ---------- Jeu du jour (récompense, ne rapporte pas de points) ---------- */
-const GAMES = [{ k: 'bulles', t: 'Papier bulle', e: '🫧', d: 'Éclate un max de bulles en 20 secondes' }, { k: 'taupe', t: 'Tape la taupe', e: '🐹', d: 'Tape les taupes… mais pas le chat !' }, { k: 'ballons', t: 'Ballons fous', e: '🎈', d: 'Éclate les ballons avant qu’ils s’envolent' }];
+/* 15 jeux, un différent chaque jour (time : durée en secondes, 0 = jusqu'à la fin de la partie) */
+const GAMES = [
+  { k: 'bulles', t: 'Papier bulle', e: '🫧', d: 'Éclate un max de bulles en 20 secondes' },
+  { k: 'blocs', t: 'Pluie de blocs', e: '🧱', d: 'Range les blocs qui tombent pour faire des lignes', time: 0 },
+  { k: 'taupe', t: 'Tape la taupe', e: '🐹', d: 'Tape les taupes… mais pas le chat !' },
+  { k: 'memory', t: 'Memory des animaux', e: '🐼', d: 'Retrouve les paires d’animaux', time: 60 },
+  { k: 'attrape', t: 'Attrape les fruits', e: '🧺', d: 'Attrape les fruits, évite les bombes', time: 30 },
+  { k: 'calcul', t: 'Calcul éclair', e: '➕', d: 'Trouve la bonne réponse le plus vite possible', time: 30 },
+  { k: 'saut', t: 'Kangourou sauteur', e: '🦘', d: 'Saute par-dessus les cactus et les rochers', time: 0 },
+  { k: 'intrus', t: 'Trouve l’intrus', e: '🔍', d: 'Un dessin est différent : trouve-le !', time: 30 },
+  { k: 'ballons', t: 'Ballons fous', e: '🎈', d: 'Éclate les ballons avant qu’ils s’envolent' },
+  { k: 'labyrinthe', t: 'Labyrinthe', e: '🐭', d: 'Guide la souris jusqu’au fromage', time: 60 },
+  { k: 'casse', t: 'Casse-briques', e: '🏓', d: 'Casse toutes les briques avec la balle', time: 0 },
+  { k: 'chiffres', t: 'Chiffres en ordre', e: '🔢', d: 'Touche les nombres dans l’ordre : 1, 2, 3…', time: 40 },
+  { k: 'serpent', t: 'Ver gourmand', e: '🐛', d: 'Mange les pommes sans te mordre la queue', time: 0 },
+  { k: 'morpion', t: 'Morpion', e: '❌', d: 'Aligne 3 croix avant l’ordinateur', time: 60 },
+  { k: 'taquin', t: 'Taquin', e: '🧩', d: 'Remets les nombres dans l’ordre', time: 90 }];
 const gameOfDay = () => GAMES[((Math.floor((pISO(TODAY) - new Date(2026, 0, 1)) / 864e5)) % GAMES.length + GAMES.length) % GAMES.length];
 const gameOpen = p => p === 'Tim' ? ['dev', 'lect'].every(k => S.tasks.some(t => isHab(t) && t.who === p && t.k === k && t.due === TODAY && !t.z)) : photoToday(p) && S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY && !t.z);
 const gameHint = p => p === 'Tim' ? 'Fais tes devoirs et ta lecture pour le débloquer' : 'Fais la photo et la relecture maths pour le débloquer';
@@ -821,15 +915,265 @@ function blip(f1, f2, d, type, vol) {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + .005, o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02); } catch (e) {}
 }
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const rnd = n => Math.floor(Math.random() * n), mix = a => a.map(v => [Math.random(), v]).sort((u, w) => u[0] - w[0]).map(z => z[1]);
+const rr = (x, X, Y, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); x.fill(); };
+const DIRK = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D' };
+const GM = {};
+/* Pluie de blocs : des pièces de 4 carrés tombent, on les tourne pour remplir des lignes */
+GM.blocs = G => {
+  const C = 10, R = 18, SH = [[[1, 1, 1, 1]], [[1, 1], [1, 1]], [[0, 1, 0], [1, 1, 1]], [[1, 0, 0], [1, 1, 1]], [[0, 0, 1], [1, 1, 1]], [[0, 1, 1], [1, 1, 0]], [[1, 1, 0], [0, 1, 1]]];
+  const COL = ['#2EC5F0', '#FFD23F', '#B57BFF', '#FF9F40', '#4F7CFF', '#2BC48A', '#FF5F7E'];
+  const pad = G.pad(k => mv(k), [['L', '◀'], ['U', '⟳'], ['D', '▼'], ['R', '▶'], ['S', '⤓']]);
+  const [aw, ah] = G.size(), cs = Math.max(12, Math.floor(Math.min(aw / C, ah / R))), x = G.canvas(C * cs, R * cs);
+  const B = Array.from({ length: R }, () => Array(C).fill(0));
+  let m = null, px = 0, py = 0, ci = 0, acc = 0, lines = 0, nx = rnd(7);
+  const fits = (mm, ox, oy) => mm.every((r, j) => r.every((v, i) => !v || (ox + i >= 0 && ox + i < C && oy + j < R && (oy + j < 0 || !B[oy + j][ox + i]))));
+  const spawn = () => { ci = nx; nx = rnd(7); m = SH[ci].map(r => r.slice()); px = Math.floor((C - m[0].length) / 2); py = 0; if (!fits(m, px, py)) { m = null; G.end(); } };
+  const lock = () => {
+    m.forEach((r, j) => r.forEach((v, i) => { if (v && py + j >= 0) B[py + j][px + i] = ci + 1; }));
+    let n = 0; for (let j = R - 1; j >= 0; j--) if (B[j].every(Boolean)) { B.splice(j, 1); B.unshift(Array(C).fill(0)); n++; j++; }
+    G.add(1 + [0, 10, 25, 45, 70][n]);
+    if (n) { lines += n; blip(500, 1400, .25, 'sine', .2); buzz(30); G.hit(pad, ['Ligne !', 'Double !', 'Triple !', 'SUPER !'][n - 1]); } else blip(200, 120, .06, 'square', .08);
+    spawn();
+  };
+  const mv = k => {
+    if (!G.on() || !m) return;
+    if (k === 'L' && fits(m, px - 1, py)) px--;
+    else if (k === 'R' && fits(m, px + 1, py)) px++;
+    else if (k === 'D') { if (fits(m, px, py + 1)) py++; else lock(); acc = 0; }
+    else if (k === 'S') { while (fits(m, px, py + 1)) py++; lock(); acc = 0; }
+    else if (k === 'U') { const r = m[0].map((_, i) => m.map(row => row[i]).reverse()); for (const d of [0, -1, 1, -2, 2]) if (fits(r, px + d, py)) { m = r; px += d; break; } }
+    draw();
+  };
+  const cell = (X, Y, c, a) => { x.globalAlpha = a || 1; x.fillStyle = c; rr(x, X * cs + 1, Y * cs + 1, cs - 2, cs - 2, cs * .28); x.fillStyle = 'rgba(255,255,255,.4)'; rr(x, X * cs + cs * .2, Y * cs + cs * .16, cs * .34, cs * .16, cs * .08); x.globalAlpha = 1; };
+  const draw = () => {
+    x.fillStyle = '#1b1240'; x.fillRect(0, 0, C * cs, R * cs); x.strokeStyle = 'rgba(255,255,255,.07)';
+    for (let i = 1; i < C; i++) { x.beginPath(); x.moveTo(i * cs, 0); x.lineTo(i * cs, R * cs); x.stroke(); }
+    B.forEach((r, j) => r.forEach((v, i) => { if (v) cell(i, j, COL[v - 1]); }));
+    if (!m) return; let gy = py; while (fits(m, px, gy + 1)) gy++;
+    m.forEach((r, j) => r.forEach((v, i) => { if (v) { cell(px + i, gy + j, COL[ci], .25); cell(px + i, py + j, COL[ci]); } }));
+  };
+  G.key(k => { const d = k === ' ' ? 'S' : DIRK[k]; if (d) mv(d); return !!d; });
+  spawn(); draw();
+  G.loop(dt => { acc += dt; if (acc >= Math.max(140, 750 - lines * 25)) { acc = 0; if (!m) return; if (fits(m, px, py + 1)) py++; else lock(); draw(); } });
+};
+/* Memory : retrouver les paires */
+GM.memory = G => {
+  const AN = ['🐶', '🐱', '🦊', '🐼', '🐸', '🦁', '🐵', '🐰', '🐯', '🐨', '🐷', '🐮'];
+  let first = null, busy = false, found = 0;
+  const deal = () => { const a = mix(AN).slice(0, 8); found = 0; G.area.innerHTML = '<div class="mem">' + mix(a.concat(a)).map(e => `<button class="mc" data-e="${e}"><span>${e}</span></button>`).join('') + '</div>'; };
+  G.area.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.mc'); if (!c || busy || !G.on() || c.classList.contains('up')) return;
+    c.classList.add('up'); blip(600, 900, .08, 'sine', .12);
+    if (!first) { first = c; return; }
+    if (first.dataset.e === c.dataset.e) { first.classList.add('ok'); c.classList.add('ok'); first = null; G.add(5); G.hit(c, '+5'); buzz(15); if (++found === 8) { G.add(10); G.hit(c, 'Bravo ! +10'); busy = true; G.later(() => { busy = false; deal(); }, 800); } }
+    else { busy = true; const a = first; first = null; blip(300, 150, .15, 'triangle', .1); G.later(() => { a.classList.remove('up'); c.classList.remove('up'); busy = false; }, 750); }
+  });
+  deal();
+};
+/* Attrape les fruits avec le panier */
+GM.attrape = G => {
+  const A = G.area; A.innerHTML = '<div class="basket">🧺</div>';
+  const bk = A.firstChild; let bx = A.clientWidth / 2, items = [], acc = 0, t = 0;
+  const place = () => { bx = Math.max(34, Math.min(A.clientWidth - 34, bx)); bk.style.left = bx + 'px'; };
+  const follow = e => { bx = e.clientX - A.getBoundingClientRect().left; place(); };
+  A.addEventListener('pointermove', follow); A.addEventListener('pointerdown', follow);
+  G.key(k => { if (k === 'ArrowLeft' || k === 'ArrowRight') { bx += k === 'ArrowLeft' ? -45 : 45; place(); return true; } return false; });
+  place();
+  G.loop(dt => {
+    t += dt; acc += dt; const W = A.clientWidth, H = A.clientHeight;
+    if (acc > Math.max(330, 750 - t / 60)) { acc = 0; const r = Math.random(), e = r < .15 ? '💣' : r < .22 ? '⭐' : ['🍎', '🍓', '🍌', '🍇', '🍒', '🍐', '🍊'][rnd(7)], el = document.createElement('div'); el.className = 'fall'; el.textContent = e; A.appendChild(el); items.push({ el, e, x: 24 + Math.random() * (W - 48), y: -40, v: 150 + Math.random() * 90 + t / 400 }); }
+    items = items.filter(it => {
+      it.y += it.v * dt / 1000; it.el.style.transform = `translate(${it.x - 22}px,${it.y}px)`;
+      if (it.y > H - 120 && it.y < H - 55 && Math.abs(it.x - bx) < 48) {
+        if (it.e === '💣') { G.add(-3); G.hit(it.el, 'Boum ! −3'); buzz([40, 40, 40]); blip(200, 60, .3, 'sawtooth', .12); }
+        else if (it.e === '⭐') { G.add(5); G.hit(it.el, '+5 ⭐'); blip(1200, 2400, .25, 'sine', .14); }
+        else { G.add(1); blip(700, 1200, .08, 'square', .08); }
+        it.el.remove(); return false;
+      }
+      if (it.y > H) { it.el.remove(); return false; } return true;
+    });
+  });
+};
+/* Calcul éclair */
+GM.calcul = G => {
+  let lvl = 0;
+  const next = () => {
+    const big = lvl > 6 ? 20 : 10, minus = lvl > 2 && Math.random() < .35; let a = 1 + rnd(big), b = 1 + rnd(big); if (minus && b > a) [a, b] = [b, a];
+    const r = minus ? a - b : a + b, o = new Set([r]); while (o.size < 3) { const w = r + rnd(7) - 3; if (w >= 0) o.add(w); }
+    G.area.innerHTML = `<div class="calc"><div class="cq">${a} ${minus ? '−' : '+'} ${b} = ?</div><div class="copts">${mix([...o]).map(v => `<button data-ok="${v === r ? 1 : 0}">${v}</button>`).join('')}</div></div>`;
+  };
+  G.area.addEventListener('pointerdown', e => { const b = e.target.closest('.copts button'); if (!b || !G.on() || b.classList.contains('no')) return; if (b.dataset.ok === '1') { G.add(1); lvl++; blip(700, 1400, .12, 'sine', .15); G.hit(b, '✓'); next(); } else { b.classList.add('no'); buzz(60); blip(250, 120, .2, 'sawtooth', .1); } });
+  next();
+};
+/* Kangourou sauteur : sauter par-dessus les obstacles (3 vies) */
+GM.saut = G => {
+  const [aw, ah] = G.size(), W = aw, H = Math.min(ah, 420), x = G.canvas(W, H), gr = H - 46;
+  let y = 0, vy = 0, obs = [], t = 0, next = 1200, lives = 3, inv = 0;
+  const jump = () => { if (G.on() && y === 0) { vy = 640; blip(400, 900, .12, 'sine', .12); } };
+  G.area.addEventListener('pointerdown', jump); G.key(k => { if (k === ' ' || k === 'ArrowUp') { jump(); return true; } return false; });
+  G.loop(dt => {
+    const s = dt / 1000, speed = 250 + Math.min(330, t / 180); t += dt;
+    if (y > 0 || vy > 0) { vy -= 1900 * s; y = Math.max(0, y + vy * s); if (y === 0) vy = 0; }
+    next -= dt; if (next <= 0) { obs.push({ x: W + 30, e: Math.random() < .5 ? '🌵' : '🪨', p: false }); next = 650 + Math.random() * 900 - Math.min(250, t / 120); }
+    obs.forEach(o => { o.x -= speed * s; });
+    inv -= dt;
+    for (const o of obs) {
+      if (inv <= 0 && Math.abs(o.x - 70) < 30 && y < 36) { lives--; inv = 1200; buzz([40, 30, 40]); blip(300, 80, .3, 'sawtooth', .12); if (!lives) return G.end(); }
+      if (!o.p && o.x < 40) { o.p = true; G.add(1); }
+    }
+    obs = obs.filter(o => o.x > -40);
+    const sky = x.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#8EDBFF'); sky.addColorStop(1, '#FFE9B8'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#E0A45A'; x.fillRect(0, gr, W, H - gr); x.fillStyle = '#C9873F'; for (let i = 0; i < W + 40; i += 40) x.fillRect((i - (t * speed / 1000) % 40), gr + 8, 18, 4);
+    x.textAlign = 'center'; x.textBaseline = 'bottom'; x.font = '40px serif';
+    obs.forEach(o => x.fillText(o.e, o.x, gr + 4));
+    if (inv <= 0 || Math.floor(t / 100) % 2) { x.font = '52px serif'; x.fillText('🦘', 70, gr + 4 - y); }
+    x.font = '22px serif'; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText('❤️'.repeat(lives), 10, 10);
+    if (t < 2500) { x.fillStyle = '#5a3b00'; x.font = 'bold 18px sans-serif'; x.textAlign = 'center'; x.fillText('Touche l’écran (ou Espace) pour sauter', W / 2, 44); }
+  });
+};
+/* Trouve l'intrus */
+GM.intrus = G => {
+  const PR = [['🐶', '🐱'], ['🍎', '🍅'], ['😀', '😎'], ['🚗', '🚕'], ['🐸', '🐢'], ['⭐', '🌙'], ['🍩', '🍪'], ['🐟', '🐠'], ['🌻', '🌷'], ['⚽', '🏀'], ['🐝', '🐞'], ['🍓', '🍒']];
+  let lvl = 0;
+  const next = () => { const n = Math.min(6, 3 + Math.floor(lvl / 2)), [a, b] = PR[rnd(PR.length)], k = rnd(n * n), sw = Math.random() < .5; G.area.innerHTML = `<div class="intr" style="--n:${n}">${Array.from({ length: n * n }, (_, i) => `<button data-ok="${i === k ? 1 : 0}">${(i === k) !== sw ? a : b}</button>`).join('')}</div>`; };
+  G.area.addEventListener('pointerdown', e => { const b = e.target.closest('.intr button'); if (!b || !G.on()) return; if (b.dataset.ok === '1') { G.add(1); lvl++; G.hit(b, 'Trouvé !'); blip(600, 1500, .15, 'sine', .15); next(); } else { buzz(60); blip(250, 120, .2, 'sawtooth', .1); G.hit(b, 'Non !'); } });
+  next();
+};
+/* Labyrinthe : de plus en plus grand */
+GM.labyrinthe = G => {
+  let n = 6, mz, pos, x = null;
+  const gen = () => {
+    const seen = Array.from({ length: n }, () => Array(n).fill(false)), w = Array.from({ length: n }, () => Array.from({ length: n }, () => ({ R: 1, D: 1 }))), st = [[0, 0]]; seen[0][0] = true;
+    while (st.length) { const [cx, cy] = st[st.length - 1], nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [cx + dx, cy + dy, dx, dy]).filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n && !seen[b][a]);
+      if (!nb.length) { st.pop(); continue; } const [a, b, dx, dy] = nb[rnd(nb.length)];
+      if (dx === 1) w[cy][cx].R = 0; if (dx === -1) w[b][a].R = 0; if (dy === 1) w[cy][cx].D = 0; if (dy === -1) w[b][a].D = 0; seen[b][a] = true; st.push([a, b]); }
+    return w;
+  };
+  const can = ([cx, cy], d) => d === 'R' ? cx < n - 1 && !mz[cy][cx].R : d === 'L' ? cx > 0 && !mz[cy][cx - 1].R : d === 'D' ? cy < n - 1 && !mz[cy][cx].D : cy > 0 && !mz[cy - 1][cx].D;
+  let cs = 0;
+  const draw = () => {
+    x.fillStyle = '#FFF6DD'; x.fillRect(0, 0, n * cs, n * cs); x.strokeStyle = '#7A4B1E'; x.lineWidth = Math.max(3, cs / 9); x.lineCap = 'round'; x.beginPath();
+    x.moveTo(1, 1); x.lineTo(n * cs - 1, 1); x.moveTo(1, 1); x.lineTo(1, n * cs - 1);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (mz[j][i].R) { x.moveTo((i + 1) * cs - 1, j * cs); x.lineTo((i + 1) * cs - 1, (j + 1) * cs); } if (mz[j][i].D) { x.moveTo(i * cs, (j + 1) * cs - 1); x.lineTo((i + 1) * cs, (j + 1) * cs - 1); } }
+    x.stroke(); x.font = Math.floor(cs * .68) + 'px serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('🧀', (n - .5) * cs, (n - .5) * cs); x.fillText('🐭', (pos[0] + .5) * cs, (pos[1] + .5) * cs);
+  };
+  const setup = () => { G.area.querySelectorAll('.gbox').forEach(b => b.remove()); mz = gen(); pos = [0, 0]; const [aw, ah] = G.size(); cs = Math.floor(Math.min(aw, ah) / n); x = G.canvas(n * cs, n * cs); draw(); };
+  const mv = d => { if (!G.on() || !mz || !can(pos, d)) return; pos = [pos[0] + (d === 'R') - (d === 'L'), pos[1] + (d === 'D') - (d === 'U')]; blip(500, 600, .04, 'sine', .06); draw(); if (pos[0] === n - 1 && pos[1] === n - 1) { G.add(5); blip(600, 1800, .3, 'sine', .18); G.hit(x.canvas, 'Miam ! +5'); mz = null; n = Math.min(14, n + 1); G.later(setup, 350); } };
+  G.pad(mv, [['L', '◀'], ['U', '▲'], ['D', '▼'], ['R', '▶']]);
+  G.key(k => { if (DIRK[k]) { mv(DIRK[k]); return true; } return false; }); G.swipe(mv);
+  setup();
+};
+/* Casse-briques (3 vies) */
+GM.casse = G => {
+  const A = G.area, [aw, ah] = G.size(), W = Math.min(aw, 480), H = Math.min(ah, 640), x = G.canvas(W, H), cv = x.canvas;
+  const COLS = 7, ROWS = 5, bw = (W - 20) / COLS, bh = 20, COL = ['#FF5F7E', '#FF9F40', '#FFD23F', '#2BC48A', '#2EC5F0'];
+  let pxp = W / 2, pw = Math.max(70, W / 5), bricks = [], ball = null, lives = 3, lvl = 0, held = true;
+  const build = () => { bricks = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) bricks.push({ x: 10 + c * bw, y: 44 + r * (bh + 6), a: 1, c: COL[r] }); };
+  const reset = () => { ball = { x: pxp, y: H - 40, vx: 0, vy: 0, r: 9 }; held = true; };
+  const launch = () => { if (held && G.on()) { held = false; const sp = 330 + lvl * 40; ball.vx = sp * (Math.random() < .5 ? -.55 : .55); ball.vy = -sp * .83; } };
+  const follow = e => { const r = cv.getBoundingClientRect(); pxp = Math.max(pw / 2, Math.min(W - pw / 2, e.clientX - r.left)); };
+  A.addEventListener('pointermove', follow); A.addEventListener('pointerdown', e => { follow(e); launch(); });
+  G.key(k => { if (k === 'ArrowLeft' || k === 'ArrowRight') { pxp = Math.max(pw / 2, Math.min(W - pw / 2, pxp + (k === 'ArrowLeft' ? -36 : 36))); return true; } if (k === ' ' || k === 'ArrowUp') { launch(); return true; } return false; });
+  build(); reset();
+  G.loop(dt => {
+    const s = dt / 1000;
+    if (held) { ball.x = pxp; ball.y = H - 40; }
+    else {
+      ball.x += ball.vx * s; ball.y += ball.vy * s;
+      if (ball.x < ball.r) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); } if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); } if (ball.y < ball.r) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+      if (ball.vy > 0 && ball.y + ball.r >= H - 30 && ball.y + ball.r <= H - 12 && Math.abs(ball.x - pxp) < pw / 2 + ball.r) { const sp = Math.hypot(ball.vx, ball.vy), k = (ball.x - pxp) / (pw / 2); ball.vx = sp * k * .75; ball.vy = -Math.sqrt(Math.max(sp * sp - ball.vx * ball.vx, sp * sp * .3)); blip(500, 700, .05, 'square', .08); }
+      if (ball.y > H + 20) { lives--; buzz([40, 30, 40]); blip(300, 80, .3, 'sawtooth', .12); if (!lives) return G.end(); reset(); }
+      for (const b of bricks) if (b.a && ball.x + ball.r > b.x && ball.x - ball.r < b.x + bw - 4 && ball.y + ball.r > b.y && ball.y - ball.r < b.y + bh) { b.a = 0; ball.vy = -ball.vy; G.add(1); blip(800 + rnd(400), 300, .08, 'triangle', .12); break; }
+      if (!bricks.some(b => b.a)) { lvl++; G.add(10); G.hit(cv, 'Niveau ' + (lvl + 1) + ' !'); build(); reset(); }
+    }
+    x.fillStyle = '#16213E'; x.fillRect(0, 0, W, H);
+    bricks.forEach(b => { if (b.a) { x.fillStyle = b.c; rr(x, b.x, b.y, bw - 4, bh, 6); } });
+    x.fillStyle = '#fff'; rr(x, pxp - pw / 2, H - 28, pw, 12, 6);
+    x.fillStyle = '#FFD23F'; x.beginPath(); x.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); x.fill();
+    x.font = '18px serif'; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText('❤️'.repeat(lives), 8, 10);
+    if (held) { x.fillStyle = '#fff'; x.font = 'bold 17px sans-serif'; x.textAlign = 'center'; x.fillText('Touche pour lancer la balle', W / 2, H / 2 + 40); }
+  });
+};
+/* Chiffres en ordre */
+GM.chiffres = G => {
+  let n = 9, want = 1, rounds = 0; const CC = ['#FF5F7E', '#FFB703', '#2EC5F0', '#8B5CF6', '#2BC48A', '#FF9F40'];
+  const deal = () => { want = 1; G.area.innerHTML = `<div class="numw"><p class="nwant">Touche le <b>1</b></p><div class="nums" style="--n:${Math.round(Math.sqrt(n))}">${mix(Array.from({ length: n }, (_, i) => i + 1)).map(v => `<button data-v="${v}" style="--c:${CC[v % CC.length]}">${v}</button>`).join('')}</div></div>`; };
+  G.area.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.nums button'); if (!b || !G.on() || b.classList.contains('ok')) return;
+    if (+b.dataset.v === want) { b.classList.add('ok'); G.add(1); blip(400 + want * 50, 900 + want * 50, .08, 'sine', .12); want++; const w = G.area.querySelector('.nwant b'); if (w) w.textContent = want;
+      if (want > n) { G.add(5); G.hit(b, 'Bravo ! +5'); rounds++; if (rounds % 2 === 0 && n < 25) n = n === 9 ? 16 : 25; G.later(deal, 450); } }
+    else { b.classList.add('no'); buzz(60); setTimeout(() => b.classList.remove('no'), 300); }
+  });
+  deal();
+};
+/* Ver gourmand : traverse les bords, ne pas se mordre */
+GM.serpent = G => {
+  const N = 15, D = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] };
+  let sn = [[7, 7], [6, 7], [5, 7]], dir = [1, 0], nd = [1, 0], food = [11, 7], acc = 0, step = 240;
+  const turn = k => { const d = D[k]; if (d && !(d[0] === -dir[0] && d[1] === -dir[1])) nd = d; };
+  G.pad(turn, [['L', '◀'], ['U', '▲'], ['D', '▼'], ['R', '▶']]);
+  const [aw, ah] = G.size(), cs = Math.floor(Math.min(aw, ah) / N), x = G.canvas(N * cs, N * cs);
+  const place = () => { do food = [rnd(N), rnd(N)]; while (sn.some(([a, b]) => a === food[0] && b === food[1])); };
+  const draw = () => {
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { x.fillStyle = (i + j) % 2 ? '#8FD16A' : '#9BDA74'; x.fillRect(i * cs, j * cs, cs, cs); }
+    x.font = Math.floor(cs * .85) + 'px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🍎', (food[0] + .5) * cs, (food[1] + .55) * cs);
+    sn.forEach(([a, b], i) => { x.fillStyle = i ? (i % 2 ? '#E85D9A' : '#F37BB0') : '#C93C7D'; x.beginPath(); x.arc((a + .5) * cs, (b + .5) * cs, cs * (i ? .45 : .52), 0, Math.PI * 2); x.fill(); });
+    const [hx, hy] = sn[0]; x.fillStyle = '#fff'; [[-.18, -.12], [.18, -.12]].forEach(([ox, oy]) => { x.beginPath(); x.arc((hx + .5 + ox) * cs, (hy + .5 + oy) * cs, cs * .12, 0, Math.PI * 2); x.fill(); });
+  };
+  G.key(k => { if (DIRK[k]) { turn(DIRK[k]); return true; } return false; }); G.swipe(turn);
+  draw();
+  G.loop(dt => {
+    acc += dt; if (acc < step) return; acc = 0; dir = nd;
+    const h = [(sn[0][0] + dir[0] + N) % N, (sn[0][1] + dir[1] + N) % N];
+    if (sn.slice(0, -1).some(([a, b]) => a === h[0] && b === h[1])) { buzz([40, 30, 40]); blip(300, 80, .3, 'sawtooth', .12); return G.end(); }
+    sn.unshift(h); if (h[0] === food[0] && h[1] === food[1]) { G.add(1); blip(600, 1300, .1, 'sine', .14); step = Math.max(110, step - 6); place(); } else sn.pop();
+    draw();
+  });
+};
+/* Morpion contre l'ordinateur */
+GM.morpion = G => {
+  const L = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  let b = [], over = false;
+  const win = s => L.some(l => l.every(i => b[i] === s));
+  const draw = msg => { G.area.innerHTML = `<div class="ttt"><p>${msg}</p><div class="tttg">${b.map((v, i) => `<button data-i="${i}">${v}</button>`).join('')}</div></div>`; };
+  const deal = () => { b = Array(9).fill(''); over = false; draw('À toi ! Tu joues les ❌'); };
+  const ai = () => { const free = b.map((v, i) => v ? -1 : i).filter(i => i >= 0), tryW = s => free.find(i => { b[i] = s; const w = win(s); b[i] = ''; return w; });
+    let m = tryW('⭕'); if (m == null && Math.random() < .75) m = tryW('❌'); if (m == null && !b[4]) m = 4; if (m == null) m = free[rnd(free.length)]; b[m] = '⭕'; };
+  const fin = (msg, pts) => { over = true; if (pts) G.add(pts); draw(msg); G.later(deal, 1400); };
+  G.area.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.tttg button'); if (!c || over || !G.on() || b[+c.dataset.i]) return;
+    b[+c.dataset.i] = '❌'; blip(600, 900, .08, 'sine', .12);
+    if (win('❌')) { blip(500, 1600, .3, 'sine', .18); return fin('Gagné ! 🎉 +5', 5); }
+    if (b.every(Boolean)) return fin('Égalité ! +1', 1);
+    ai(); if (win('⭕')) { blip(300, 120, .25, 'triangle', .1); return fin('L’ordinateur a gagné 🙃', 0); }
+    if (b.every(Boolean)) return fin('Égalité ! +1', 1);
+    draw('À toi !');
+  });
+  deal();
+};
+/* Taquin 3×3 */
+GM.taquin = G => {
+  let t = [], solved = 0;
+  const nbr = e => [e - 3, e + 3, e % 3 ? e - 1 : -1, e % 3 < 2 ? e + 1 : -1].filter(i => i >= 0 && i < 9);
+  const done = () => t.every((v, i) => v === (i + 1) % 9);
+  const draw = () => { G.area.innerHTML = `<div class="tq"><div class="tqg">${t.map((v, i) => `<button data-i="${i}" class="${v ? '' : 'e'}">${v || ''}</button>`).join('')}</div><p>Remets 1 2 3 … 8 dans l’ordre</p></div>`; };
+  const deal = () => { t = [1, 2, 3, 4, 5, 6, 7, 8, 0]; let e = 8, prev = -1; for (let k = 0; k < 16 + solved * 8; k++) { const nb = nbr(e).filter(i => i !== prev), i = nb[rnd(nb.length)]; t[e] = t[i]; t[i] = 0; prev = e; e = i; } if (done()) return deal(); draw(); };
+  const tap = i => { const e = t.indexOf(0); if (!G.on() || !nbr(e).includes(i)) return; t[e] = t[i]; t[i] = 0; blip(500, 700, .05, 'square', .07); draw(); if (done()) { solved++; G.add(10); G.hit(G.area.querySelector('.tqg'), 'Bravo ! +10'); G.later(deal, 900); } };
+  G.area.addEventListener('pointerdown', e => { const c = e.target.closest('.tqg button'); if (c) tap(+c.dataset.i); });
+  G.key(k => { const e = t.indexOf(0), m = { ArrowLeft: e % 3 < 2 ? e + 1 : -1, ArrowRight: e % 3 ? e - 1 : -1, ArrowUp: e + 3 < 9 ? e + 3 : -1, ArrowDown: e - 3 }[k]; if (m == null) return false; if (m >= 0) tap(m); return true; });
+  deal();
+};
 function playGame(p) {
-  const g = gameOfDay(), ov = document.createElement('div');
+  const g = gameOfDay(), T = g.time == null ? 20 : g.time, ov = document.createElement('div');
   ov.className = 'gov g-' + g.k; ov.style.setProperty('--pc', PEOPLE[p].c);
-  ov.innerHTML = `<div class="ghead"><span class="gsc">${g.e} <b id="gsc">0</b></span><span class="gtm">⏱ <b id="gtm">20</b></span><button class="gx" aria-label="Quitter">✕</button></div><div class="garea" id="garea"></div>`;
+  ov.innerHTML = `<div class="ghead"><span class="gsc">${g.e} <b id="gsc">0</b></span>${T ? `<span class="gtm">⏱ <b id="gtm">${T}</b></span>` : `<span class="gtm gname">${esc(g.t)}</span>`}<button class="gx" aria-label="Quitter">✕</button></div><div class="garea" id="garea"></div>`;
   document.body.appendChild(ov);
   const area = ov.querySelector('#garea'), scEl = ov.querySelector('#gsc'), tmEl = ov.querySelector('#gtm');
-  let sc = 0, tl = 20, alive = true, sp = null, ti = null;
+  let sc = 0, tl = T, alive = true, sp = null, ti = null; const subs = [];
   const add = n => { sc = Math.max(0, sc + n); scEl.textContent = sc; scEl.classList.remove('bump'); void scEl.offsetWidth; scEl.classList.add('bump'); };
-  const stop = () => { alive = false; clearInterval(ti); clearInterval(sp); };
+  const stop = () => { alive = false; clearInterval(ti); clearInterval(sp); subs.splice(0).forEach(f => { try { f(); } catch (e) {} }); };
   const end = () => {
     if (!alive) return; stop();
     const best = bestOf(p, g.k), rec = sc > best; if (rec) try { localStorage.setItem('famille-best-' + p + '-' + g.k, sc); } catch (e) {}
@@ -847,12 +1191,23 @@ function playGame(p) {
     const holes = [...area.querySelectorAll('.hole')];
     sp = setInterval(() => { if (!alive) return; const free = holes.filter(h => !h.classList.contains('up')); if (!free.length) return; const h = free[Math.floor(Math.random() * free.length)], cat = Math.random() < .22; h.dataset.c = cat ? '1' : ''; h.firstChild.textContent = cat ? '🐱' : '🐹'; h.classList.add('up'); const sp0 = h.dataset.t = Date.now(); setTimeout(() => { if (h.dataset.t == sp0) h.classList.remove('up', 'hit'); }, Math.max(600, 1100 - sc * 15)); }, 520);
     area.addEventListener('pointerdown', e => { const h = e.target.closest('.hole'); if (!h || !alive || !h.classList.contains('up') || h.classList.contains('hit')) return; h.classList.add('hit'); if (h.dataset.c) { h.firstChild.textContent = '😾'; add(-3); blip(300, 90, .3, 'sawtooth', .12); buzz([40, 40, 40]); hit(h, 'Miaou ! −3'); } else { h.firstChild.textContent = '😵'; add(1); blip(700, 200, .12, 'square', .1); buzz(15); hit(h, ['Bonk !', 'Paf !', 'Boing !', 'Ouille !'][Math.floor(Math.random() * 4)]); } h.dataset.t = Date.now(); setTimeout(() => h.classList.remove('up', 'hit'), 350); });
+  } else if (GM[g.k]) {
+    const G = { area, add, end, hit, on: () => alive, score: () => sc,
+      every: (fn, ms) => { const id = setInterval(() => alive && fn(), ms); subs.push(() => clearInterval(id)); },
+      later: (fn, ms) => { const id = setTimeout(() => alive && fn(), ms); subs.push(() => clearTimeout(id)); },
+      loop: fn => { let last = performance.now(); const f = t => { if (!alive) return; fn(Math.min(50, t - last)); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); },
+      key: fn => { const h = e => { if (alive && fn(e.key)) e.preventDefault(); }; addEventListener('keydown', h); subs.push(() => removeEventListener('keydown', h)); },
+      swipe: fn => { let s0 = null; area.addEventListener('pointerdown', e => { s0 = [e.clientX, e.clientY]; }); area.addEventListener('pointerup', e => { if (!s0 || !alive) return; const dx = e.clientX - s0[0], dy = e.clientY - s0[1]; s0 = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; fn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); }); },
+      pad: (fn, keys) => { const d = document.createElement('div'); d.className = 'gpad'; d.innerHTML = keys.map(([k, l]) => `<button data-k="${k}">${l}</button>`).join(''); area.appendChild(d); area.classList.add('haspad'); d.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && alive) { e.preventDefault(); e.stopPropagation(); fn(b.dataset.k); } }); return d; },
+      size: () => [area.clientWidth - 16, area.clientHeight - (area.classList.contains('haspad') ? 104 : 16)],
+      canvas: (cw, ch) => { cw = Math.max(60, Math.floor(cw)); ch = Math.max(60, Math.floor(ch)); const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = cw * dpr; cv.height = ch * dpr; cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; const x = cv.getContext('2d'); x.scale(dpr, dpr); const box = document.createElement('div'); box.className = 'gbox'; box.appendChild(cv); area.appendChild(box); return x; } };
+    GM[g.k](G);
   } else {
     const COLS = ['#FF4D6D', '#FFB703', '#2EC5F0', '#8B5CF6', '#2BC48A', '#FF6FB5'];
     sp = setInterval(() => { if (!alive) return; const b = document.createElement('div'), gold = Math.random() < .08; b.className = 'bal' + (gold ? ' gold' : ''); b.style.left = (5 + Math.random() * 78) + '%'; b.style.setProperty('--c', gold ? '#FFD23F' : COLS[Math.floor(Math.random() * COLS.length)]); b.style.animationDuration = (4.8 - Math.min(1.8, sc * .03) + Math.random()) + 's'; b.innerHTML = gold ? '<span>⭐</span>' : ['😜', '🤪', '😝', '🥸', '😛', '🤡'][Math.floor(Math.random() * 6)].replace(/.*/, m => '<span>' + m + '</span>'); b.addEventListener('animationend', () => b.remove()); area.appendChild(b); }, 430);
     area.addEventListener('pointerdown', e => { const b = e.target.closest('.bal'); if (!b || !alive || b.classList.contains('pop')) return; const gold = b.classList.contains('gold'); b.classList.add('pop'); add(gold ? 5 : 1); blip(gold ? 1200 : 600, gold ? 2400 : 80, gold ? .3 : .09, gold ? 'sine' : 'square', .14); buzz(gold ? [20, 30, 20] : 12); hit(b, gold ? '+5 ⭐' : 'POP !'); setTimeout(() => b.remove(), 180); });
   }
-  ti = setInterval(() => { tl--; tmEl.textContent = tl; if (tl <= 5) tmEl.parentNode.classList.add('hurry'); if (tl <= 0) end(); }, 1000);
+  if (T) ti = setInterval(() => { tl--; tmEl.textContent = tl; if (tl <= 5) tmEl.parentNode.classList.add('hurry'); if (tl <= 0) end(); }, 1000);
 }
 const GEMO = { pen: '✏️', grade: '📐', book: '📚', star: '⭐', rocket: '🚀', target: '😬' };
 const todoEmo = l => /foot|sport|basket|piscine|natation/i.test(l) ? '⚽' : /cartable|sac/i.test(l) ? '🎒' : /linge/i.test(l) ? '🧺' : /chambre/i.test(l) ? '🧹' : /signer|mot|papier/i.test(l) ? '✍️' : '✅';
@@ -1021,7 +1376,7 @@ async function syncFeeds(force) {
 
 /* ---------- Fenêtres ---------- */
 function openModal(html) { $('#sheet').innerHTML = html; $('#modal').classList.add('open'); }
-function closeModal() { $('#modal').classList.remove('open'); RESET = false; render(); }
+function closeModal() { hush(); $('#modal').classList.remove('open'); RESET = false; render(); }
 const sel = (name, list, cur, labels) => `<select name="${name}">${list.map((v, i) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(labels ? labels[i] : v)}</option>`).join('')}</select>`;
 function evModal(id) { const e = EV[id]; if (!e) return; const ts = S.tasks.filter(t => t.ev === id);
   openModal(`<h2>${esc(e.title)}</h2>${e.feed ? '<p class="small">Importé d’un calendrier externe : les changements d’horaire viendront de là-bas.</p>' : ''}<form class="f" data-f="ev" data-id="${esc(id)}">
@@ -1124,10 +1479,12 @@ async function onClick(ev) {
     case 'motSet': { const m = (S.settings.mot || {})[p] || {}; openModal(`<h2>💌 Mot du jour pour ${esc(p)}</h2><p class="small">Il s’affiche en haut de son écran aujourd’hui, à la place du message automatique. Valorise un effort, pas un résultat.</p><form class="f" data-f="mot" data-p="${p}"><label>Ton message<input name="t" maxlength="120" value="${m.d === TODAY ? esc(m.t) : ''}" placeholder="ex. Fière de toi pour ton contrôle de math 💪" required></label><div class="row"><button class="sbtn pri">Envoyer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break; }
     case 'malus': malusModal(p); break;
     case 'phView': { const ph = S.tasks.find(t => t.id === id); if (ph) openModal(`<h2>Journal de classe · ${esc(ph.who)}</h2><p class="small">${esc(fmtDL(ph.due))}</p><img class="phbig" src="${ph.img}" alt="Journal de classe"><div class="row"><button class="sbtn" data-a="close">Fermer</button></div>`); break; }
-    case 'lRead': if (LECT) { LECT.step = 0; LECT.bad = null; lectView(); } break;
+    case 'lSyl': try { localStorage.setItem('famille-syl', SYLC() ? '0' : '1'); } catch (e) {} if (LECT) lectView(); break;
+    case 'lSay': if (LECT) { const T = TEXTS[LECT.i]; if (LECT.step === 'read') say(T.t + '. ' + T.x); else { const q = T.q[LECT.step]; say(q.q + ' ' + lectOpts(q, LECT.step).map(x => x.o).join(' ? ') + ' ?'); } } break;
+    case 'lRead': hush(); if (LECT) { LECT.step = 0; LECT.bad = null; lectView(); } break;
     case 'lShow': if (LECT) { LECT.show = true; lectView(); } break;
-    case 'lAns': if (LECT) { if (b.dataset.ok === '1') { const T = TEXTS[LECT.i]; LECT.bad = null; LECT.show = false; if (LECT.step < T.q.length - 1) { LECT.step++; lectView(); } else { const pp = LECT.p, c0 = coinsOf(pp); if (!S.tasks.some(t => isHab(t) && t.who === pp && t.k === 'lect' && t.due === TODAY && !t.z)) act(() => { S.tasks.push({ id: uid(), kind: 'habit', who: pp, k: 'lect', due: TODAY, done: true, label: 'Lecture du jour' }); }); const c1 = coinsOf(pp); LECT = null;
-      setTimeout(() => boom(innerWidth / 2, innerHeight / 3, '🥳 Bien lu !', true), 80); openModal(`<div class="focus"><div class="bigcoin">${COIN}</div><h2>Bravo, tu as bien lu ! 😄</h2><div class="chips2"><span class="xpchip eurchip">+${c1.n - c0.n} pièces</span></div>${c1.ready && !c0.ready ? `<div class="bigstar won solo">${STAR}</div><p class="fnext"><b>Tu as gagné le trésor !</b></p>` : ''}<button class="gobtn" style="--pc:${PEOPLE[pp].c}" data-a="close">Super !</button></div>`); } } else { LECT.bad = b.dataset.o; lectView(); } } break;
+    case 'lAns': if (LECT) { if (b.dataset.ok === '1') { const T = TEXTS[LECT.i]; LECT.bad = null; LECT.show = false; if (LECT.step < T.q.length - 1) { LECT.step++; lectView(); } else { const pp = LECT.p, c0 = coinsOf(pp); hush(); lectSeen(pp, LECT.i); if (!S.tasks.some(t => isHab(t) && t.who === pp && t.k === 'lect' && t.due === TODAY && !t.z)) act(() => { S.tasks.push({ id: uid(), kind: 'habit', who: pp, k: 'lect', due: TODAY, done: true, label: 'Lecture du jour' }); }); else save(); const c1 = coinsOf(pp); LECT = null;
+      setTimeout(() => boom(innerWidth / 2, innerHeight / 3, '🥳 Bien lu !', true), 80); openModal(`<div class="focus"><div class="bigcoin">${COIN}</div><h2>Bravo, tu as bien lu ! 😄</h2>${c1.n > c0.n ? `<div class="chips2"><span class="xpchip eurchip">+${c1.n - c0.n} pièces</span></div>` : '<p class="small">Lecture bonus ! Demain, une nouvelle histoire t’attend 📚</p>'}${c1.ready && !c0.ready ? `<div class="bigstar won solo">${STAR}</div><p class="fnext"><b>Tu as gagné le trésor !</b></p>` : ''}<button class="gobtn" style="--pc:${PEOPLE[pp].c}" data-a="close">Super !</button></div>`); } } else { LECT.bad = b.dataset.o; lectView(); } } break;
     case 'starInfo': { const c = coinsOf(p); openModal(`<div class="focus"><div class="bigstar solo${c.ready ? ' won' : ''}">${STAR}</div><h2>Le trésor</h2><p class="fnext"><b>${esc(c.tr.t)}</b></p><p class="small">${c.ready ? 'Tu l’as gagné ! Va voir Papa ou Maman 🎉' : `Encore ${c.tr.n - c.into} pièces pour l’attraper.`}</p><button class="gobtn" style="--pc:${PEOPLE[p].c}" data-a="close">OK</button></div>`); break; }
     case 'starSet': { const c = coinsOf(p); openModal(`<h2>Le trésor de ${esc(p)}</h2><p class="small">Ce que ${esc(p)} gagne quand il attrape l’étoile.</p><form class="f" data-f="tresor" data-p="${p}"><label>Le trésor<input name="t" value="${esc(c.tr.t)}" placeholder="ex. une sortie au cinéma" required></label><label>Nombre de pièces<input name="n" type="number" inputmode="numeric" min="5" step="1" value="${c.tr.n}" required></label><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break; }
     case 'starGiven': { const c = coinsOf(p); act(() => { S.settings.tresorPaid = Object.assign({}, S.settings.tresorPaid, { [p]: c.won }); }, 'Trésor donné à ' + p + ' 🌟'); break; }

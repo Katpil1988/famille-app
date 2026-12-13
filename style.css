@@ -631,3 +631,51 @@ body.liamv .gobtn{background:linear-gradient(135deg,#5B5BF7,#00B8D9)!important;b
 .tp.ok i{background:linear-gradient(135deg,#FFF3C4,#FFD23F);border:2px solid #FFB703;box-shadow:0 0 10px rgba(255,183,3,.7)}
 .tp.next i{animation:twinkle 1.3s ease-in-out infinite;border-style:solid;border-color:#FF8A00}
 .hwrow{display:flex;align-items:center;justify-content:space-between;gap:10px;text-transform:capitalize}.hwrow input{max-width:140px}
+
+/* ---------- Lecture adaptée dyslexie ---------- */
+.ltools{display:flex;gap:8px;flex-wrap:wrap}
+.ltext.dys,.lhead b.dys,.lopt.dys{font-family:Verdana,Tahoma,"Trebuchet MS",Arial,sans-serif;letter-spacing:.05em;word-spacing:.3em}
+.ltext.dys{font-size:22px;line-height:2;text-align:left}
+.ltext .w,.lhead .w,.lopt .w{white-space:nowrap}
+.s1{color:light-dark(#1d4ed8,#7fb0ff)}.s2{color:light-dark(#c2410c,#ffab70)}
+.mu{font-style:normal;color:light-dark(#9aa3ad,#77808a)}
+/* ---------- Nouveaux jeux ---------- */
+.gtm.gname{font-size:16px}
+.gbox{position:absolute;left:0;right:0;top:0;bottom:0;display:grid;place-items:center}
+.garea.haspad .gbox{bottom:96px}
+.gpad{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;gap:10px;justify-content:center;align-items:center;padding:0 12px calc(env(safe-area-inset-bottom) + 6px)}
+.gpad button{flex:1;max-width:90px;height:68px;border:0;border-radius:18px;background:rgba(255,255,255,.2);color:#fff;font-size:30px;font-weight:900;touch-action:none}
+.gpad button:active{background:rgba(255,255,255,.4)}
+.g-blocs,.g-casse{background:linear-gradient(180deg,#140C35,#2B1B5A)}
+.g-labyrinthe{background:linear-gradient(180deg,#C98B4A,#8A5A2B)}
+.g-serpent{background:linear-gradient(180deg,#3E8E3A,#24612A)}
+.g-saut{background:linear-gradient(180deg,#5FC8FF,#2E9BD6)}
+.g-attrape{background:linear-gradient(180deg,#7FD3FF,#C9F0D2)}
+.g-memory,.g-intrus{background:linear-gradient(180deg,#FF9F6B,#FF5F7E)}
+.g-calcul,.g-chiffres,.g-morpion,.g-taquin{background:linear-gradient(180deg,#4F46E5,#7C3AED)}
+.g-blocs .garea,.g-labyrinthe .garea,.g-serpent .garea,.g-attrape .garea,.g-casse .garea,.g-saut .garea{touch-action:none}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px;max-width:440px;margin:0 auto}
+.mc{aspect-ratio:1;border:0;border-radius:16px;background:linear-gradient(135deg,#7C3AED,#4F46E5);font-size:clamp(28px,9vw,44px);display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.mc span{opacity:0;transition:opacity .15s}.mc.up{background:#fff}.mc.up span{opacity:1}.mc.ok{background:#C8F7DC}
+.basket{position:absolute;bottom:20px;font-size:64px;transform:translateX(-50%);line-height:1;pointer-events:none}
+.fall{position:absolute;left:0;top:0;font-size:40px;line-height:1;pointer-events:none}
+.calc{display:grid;gap:22px;padding:24px;max-width:460px;margin:0 auto;text-align:center}
+.cq{font-size:56px;font-weight:900;background:rgba(255,255,255,.15);border-radius:24px;padding:24px 10px}
+.copts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.copts button{min-height:86px;border:0;border-radius:20px;background:#fff;color:#3b2a8a;font-size:38px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.copts button.no{background:#FFB4B4;color:#8a1c1c;animation:shake .35s}
+.intr{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;padding:16px;max-width:460px;margin:0 auto}
+.intr button{aspect-ratio:1;border:0;border-radius:14px;background:rgba(255,255,255,.92);font-size:calc(150px / var(--n));display:grid;place-items:center;padding:0}
+.numw{padding:12px 16px;max-width:460px;margin:0 auto;text-align:center}
+.nwant{font-size:22px;font-weight:800;margin:4px 0 12px}.nwant b{font-size:30px}
+.nums{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px}
+.nums button{aspect-ratio:1;border:0;border-radius:16px;background:var(--c);color:#fff;font-size:calc(110px / var(--n));font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.nums button.ok{opacity:.25;transform:scale(.9)}.nums button.no{animation:shake .3s}
+.ttt,.tq{display:grid;gap:16px;padding:20px;max-width:420px;margin:0 auto;text-align:center}
+.ttt p,.tq p{font-size:22px;font-weight:800;margin:0}
+.tttg,.tqg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tttg button{aspect-ratio:1;border:0;border-radius:18px;background:rgba(255,255,255,.92);font-size:56px;display:grid;place-items:center}
+.tqg button{aspect-ratio:1;border:0;border-radius:18px;background:#FFD23F;color:#5a3b00;font-size:48px;font-weight:900;box-shadow:0 5px 0 #C98A00}
+.tqg button.e{background:rgba(0,0,0,.2);box-shadow:none}
+
+.lhead b span,.lopt span,.ltext span{display:inline}
