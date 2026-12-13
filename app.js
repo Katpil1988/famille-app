@@ -690,16 +690,19 @@ let KTAB = 'home';
    (même règle dans la fonction Supabase « rappel-devoirs » qui envoie les notifications) */
 const HWDEF = { Liam: { 0: '10:30', 1: '16:30', 2: '16:00', 3: '16:30', 4: '16:30', 6: '10:30' } };
 const OFFDAY = { Liam: [5] };
-const isOff = (p, d) => (OFFDAY[p] || []).includes(pISO(d || TODAY).getDay());
+/* Vacances : rien à faire (devoirs, leçons, cartable, farde) pour Liam et Tim. Même liste dans la fonction Supabase « rappel-devoirs ». */
+const VAC = [['2026-12-18', '2027-01-01', 'Vacances de Noël']];
+const vacOf = d => VAC.find(([a, b]) => (d || TODAY) >= a && (d || TODAY) <= b) || null;
+const isOff = (p, d) => !!vacOf(d) || (OFFDAY[p] || []).includes(pISO(d || TODAY).getDay());
 const DAYN = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const hwDays = p => { if (!HWDEF[p]) return null; const o = Object.assign({}, HWDEF[p], ((S.settings.hwDays || {})[p]) || {}); [0, 6].forEach(i => { if (!o[i] && HWDEF[p][i]) o[i] = HWDEF[p][i]; }); (OFFDAY[p] || []).forEach(i => { o[i] = ''; }); return o; };
-const hwOf = (p, d) => { const hd = hwDays(p); if (!hd) return ((S.settings.hw || {})[p]) || '17:30'; return hd[pISO(d || TODAY).getDay()] || null; };
+const hwOf = (p, d) => { if (vacOf(d)) return null; const hd = hwDays(p); if (!hd) return ((S.settings.hw || {})[p]) || '17:30'; return hd[pISO(d || TODAY).getDay()] || null; };
 const hwLabel = p => { const hd = hwDays(p); if (!hd) return hwOf(p).replace(':', 'h'); const ds = [1, 2, 3, 4, 5, 6, 0].filter(i => hd[i]); return ds.length ? ds.map(i => DAYN[i].slice(0, 3) + ' ' + hd[i].replace(':', 'h')).join(' · ') : 'aucun jour'; };
 const nowHM = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 
 /* ---------- Version Tim (9 ans) : pièces et grande étoile ---------- */
 const HABITS = [{ k: 'lect', t: 'Ma lecture du jour', i: 'bookr', c: 3 }, { k: 'dev', t: 'Mes devoirs', i: 'pen', c: 3 }, { k: 'linge', t: 'Mes affaires dans le bac à linge', i: 'laundry', c: 2 }, { k: 'sac', t: 'Préparer mon cartable', i: 'bag', c: 2 }, { k: 'chambre', t: 'Ranger ma chambre', i: 'home', c: 2, days: [0, 2] }];
-const habsFor = d => HABITS.filter(h => !h.days || h.days.includes(pISO(d).getDay()));
+const habsFor = d => HABITS.filter(h => (!h.days || h.days.includes(pISO(d).getDay())) && !(vacOf(d) && ['dev', 'sac'].includes(h.k)));
 const isHab = t => t.kind === 'habit';
 const TPALDEF = [{ at: 50, t: 'Un chocolat', e: '🍫' }, { at: 100, t: '10 min pour aller dormir plus tard', e: '🌙' }, { at: 150, t: 'Choisir le repas du soir', e: '🍕' }, { at: 200, t: 'Une soirée jeu de société', e: '🎲' }, { at: 250, t: 'Choisir le dessin animé', e: '📺' }];
 function coinsOf(p) {
@@ -721,7 +724,7 @@ function vTim(p) {
   <div class="coins">${COIN}<b>${c.into}</b><small>pièces</small></div>
   <div class="road"><div class="rbar"><i style="width:${pc}%"></i><span class="rcoin" style="left:${pc}%">${COIN}</span></div><button class="bigstar${c.ready ? ' won' : ''}" data-a="starInfo" data-p="${p}" aria-label="Le trésor">${STAR}</button></div>${c.mil.length ? `<div class="tpath">${c.mil.map(m => `<span class="tp${m.ok ? ' ok' : ''}${!m.ok && c.mil.find(x => !x.ok) === m ? ' next' : ''}"><i>${m.e}</i><b>${m.at}</b></span>`).join('')}<span class="tp star${c.ready ? ' ok' : ''}"><i>⭐</i><b>${c.tr.n}</b></span></div>` : ''}
   <p class="tleft">${c.ready ? '<b>Tu as gagné le trésor !</b> Va voir Papa ou Maman 🎉' : `${(nm => nm ? `Encore <b>${nm.at - c.into} pièces</b> pour ${nm.e} ${esc(nm.t)}` : `Encore <b>${c.tr.n - c.into} pièces</b> pour l’étoile : ${esc(c.tr.t)}`)(c.mil.find(m => !m.ok))}`}</p>${c.last ? `<p class="malus">−${Math.abs(c.last.a)} pièce${Math.abs(c.last.a) > 1 ? 's' : ''}${c.last.why ? ' · ' + esc(c.last.why) : ''}</p>` : ''}</section>
-  <section class="tlist">${hs.map(h => { const d = today.includes(h.k); return `<button class="htile${d ? ' done' : ''}${h.days && !d ? ' blink' : ''}" data-a="${d && h.k !== 'lect' ? 'noop' : 'habit'}" data-p="${p}" data-k="${h.k}">${J[h.i]}<span>${esc(h.t)}${d && h.k === 'lect' ? '<small>Encore une histoire ? 📖</small>' : ''}${h.days ?`<small>Bonus du ${pISO(TODAY).getDay() === 2 ? 'mardi' : 'dimanche'} soir 🧹</small>` : ''}</span>${d ? '<i class="hok">✓</i>' : `<i class="hc">+${h.c} ${COIN}</i>`}</button>`; }).join('')}
+  <section class="tlist">${vacOf() ? `<p class="vacnote">🎄 ${esc(vacOf()[2])} : pas de devoirs ni de cartable jusqu’au ${esc(fmtDL(vacOf()[1]))}</p>` : ''}${hs.map(h => { const d = today.includes(h.k); return `<button class="htile${d ? ' done' : ''}${h.days && !d ? ' blink' : ''}" data-a="${d && h.k !== 'lect' ? 'noop' : 'habit'}" data-p="${p}" data-k="${h.k}">${J[h.i]}<span>${esc(h.t)}${d && h.k === 'lect' ? '<small>Encore une histoire ? 📖</small>' : ''}${h.days ?`<small>Bonus du ${pISO(TODAY).getDay() === 2 ? 'mardi' : 'dimanche'} soir 🧹</small>` : ''}</span>${d ? '<i class="hok">✓</i>' : `<i class="hc">+${h.c} ${COIN}</i>`}</button>`; }).join('')}
   <div class="perfect${all ? ' on' : ''}">${J.star}<span>${all ? 'Journée parfaite ! +3 pièces bonus' : 'Fais les ' + hs.length + ' pour gagner +3 pièces bonus'}</span></div>${gameCard(p)}</section>`;
 }
 
@@ -836,7 +839,7 @@ function timParent(k) {
   return `<div class="row2 sub"><span class="lbl">${COIN.replace('<svg ', '<svg width="20" height="20" ')}Pièces</span><b class="cagmini">${c.into} / ${c.tr.n} · ${esc(c.tr.t)}</b></div>
   <div class="row0 wrapr">${c.ready ? `<button class="sbtn sm pri" data-a="starGiven" data-p="${k}">J’ai donné le trésor</button>` : ''}${c.mil.filter(m => m.ok && !m.given).map(m => `<button class="sbtn sm pri" data-a="tpalGiven" data-p="${k}" data-k="${m.key}">${m.e} ${esc(m.t)} · donné ✓</button>`).join('')}<button class="sbtn sm" data-a="malus" data-p="${k}">− Retirer des pièces</button><button class="sbtn sm" data-a="zeroAsk" data-p="${k}">↺ Remettre à 0</button><button class="sbtn sm" data-a="tpalSet" data-p="${k}">🎁 Récompenses</button><button class="sbtn sm" data-a="starSet" data-p="${k}">Choisir le trésor</button></div>`;
 }
-function vKid(p) { return p === 'Tim' ? vTim(p) : KTAB === 'plan' ? vLiamCal(p) : vLiam(p); }
+function vKid(p) { return p === 'Tim' ? (KTAB === 'tables' ? vTables(p) : vTim(p)) : KTAB === 'plan' ? vLiamCal(p) : vLiam(p); }
 /* ---------- Agenda de Liam (Liam ou un parent peut ajouter des événements) ---------- */
 let LCAL = { m: null, d: null };
 const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
@@ -1229,8 +1232,84 @@ GM.taquin = G => {
   G.key(k => { const e = t.indexOf(0), m = { ArrowLeft: e % 3 < 2 ? e + 1 : -1, ArrowRight: e % 3 ? e - 1 : -1, ArrowUp: e + 3 < 9 ? e + 3 : -1, ArrowDown: e - 3 }[k]; if (m == null) return false; if (m >= 0) tap(m); return true; });
   deal();
 };
-function playGame(p) {
-  const g = gameOfDay(), T = g.time == null ? 20 : g.time, ov = document.createElement('div');
+/* ---------- Tim : mes tables de multiplication (un jeu différent chaque jour) ---------- */
+const TXGAMES = [
+  { k: 'tx-quiz', t: 'Quiz éclair', e: '⚡', d: 'Choisis la bonne réponse, le plus vite possible', time: 60 },
+  { k: 'tx-vf', t: 'Vrai ou faux ?', e: '✅', d: 'Le calcul est-il juste ? Réponds vite !', time: 45 },
+  { k: 'tx-trou', t: 'Le nombre caché', e: '🕵️', d: 'Trouve le nombre qui manque : 4 × ? = 28', time: 60 },
+  { k: 'tx-bulles', t: 'Bulles de la table', e: '🫧', d: 'Éclate seulement les résultats de ta table', time: 40 },
+  { k: 'tx-memory', t: 'Memory des tables', e: '🃏', d: 'Retrouve les paires : 3 × 4 va avec 12', time: 0 },
+  { k: 'tx-clavier', t: 'Course des réponses', e: '🏎️', d: 'Tape la réponse sur le clavier', time: 60 },
+  { k: 'tx-escalier', t: 'L’escalier de la table', e: '🪜', d: 'Monte les 10 marches de ta table dans l’ordre', time: 0 }].map(g => Object.assign(g, { tx: 1 }));
+const txOfDay = () => TXGAMES[((Math.floor((pISO(TODAY) - new Date(2026, 0, 1)) / 864e5)) % TXGAMES.length + TXGAMES.length) % TXGAMES.length];
+const tabSel = p => { const s = ((S.settings.tables || {})[p]) || [2, 3, 4, 5, 10]; return s.filter(n => n >= 1 && n <= 10); };
+const tabDoneToday = p => ((S.settings.tabDone || {})[p] || {})[TODAY];
+function tabDone(p, sc) { const all = Object.assign({}, S.settings.tabDone), me = Object.assign({}, all[p]); if (!(me[TODAY] >= sc)) { me[TODAY] = sc; Object.keys(me).sort().slice(0, -60).forEach(k => delete me[k]); all[p] = me; S.settings.tabDone = all; save(); } }
+function vTables(p) {
+  const g = txOfDay(), sel = tabSel(p), best = bestOf(p, g.k), done = tabDoneToday(p);
+  const days = Object.keys(((S.settings.tabDone || {})[p]) || {}).length;
+  return `<section class="card ttab" style="--pc:${PEOPLE[p].c}"><h3>✖️ Mes tables</h3>
+  <p class="small">Touche les tables que tu veux travailler :</p>
+  <div class="tchips">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button class="tch${sel.includes(n) ? ' on' : ''}" data-a="txSel" data-n="${n}">${n}</button>`).join('')}</div>
+  <p class="small">Tu travailles : ${sel.map(n => 'la table de ' + n).join(', ')}</p></section>
+  <button class="arcade on txg" data-a="txPlay" data-p="${p}"><span class="ascreen"><span class="ae">${g.e}</span><span class="atx"><small>✖️ JEU DES TABLES DU JOUR</small><b>${esc(g.t)}</b><small>${done != null ? '✓ Joué aujourd’hui · ' + done + ' points' : g.d}${best ? ' · 🏆 Record : ' + best : ''}</small></span><span class="aplay">▶ JOUER</span></span></button>
+  <section class="card ttab"><h3>📖 Revoir une table</h3><p class="small">Touche un nombre pour lire la table (et l’écouter 🔊)</p>
+  <div class="tchips">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button class="tch see" data-a="txSee" data-n="${n}">${n}</button>`).join('')}</div>
+  ${days ? `<p class="small">🔥 Tu as joué aux tables ${days} jour${days > 1 ? 's' : ''}. Bravo !</p>` : ''}</section>`;
+}
+function txSheet(n) {
+  const rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<button class="trow" data-a="txSay" data-t="${n} fois ${i}, ${n * i}"><span>${n} × ${i}</span><b>= ${n * i}</b><i>🔊</i></button>`).join('');
+  openModal(`<div class="tsheet" style="--pc:${PEOPLE.Tim.c}"><h2>La table de ${n}</h2><div class="trows">${rows}</div><button class="sbtn wide" data-a="close">Fermer</button></div>`);
+}
+/* Outils communs aux jeux des tables */
+const txPick = G => { const s = tabSel(G.p); return [s[rnd(s.length)], 1 + rnd(10)]; };
+const txWrong = (a, b, n) => { const r = a * b, c = new Set([r]); [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, r + 1, r - 1, r + 2, r + 10, r - 10].forEach(v => { if (v > 0 && c.size < n) c.add(v); }); while (c.size < n) c.add(r + c.size * 3); return mix([...c]); };
+const txGood = (G, el, txt) => { G.add(1); blip(700, 1400, .12, 'sine', .18); buzz(12); G.hit(el, txt || ['Bravo !', 'Super !', 'Oui !', 'Top !'][rnd(4)]); };
+const txBad = (G, el, txt) => { blip(260, 120, .2, 'square', .1); buzz([30, 30, 30]); G.hit(el, txt); el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400); };
+GM['tx-quiz'] = G => {
+  const next = () => { const [a, b] = txPick(G); G.area.innerHTML = `<div class="tx"><div class="txq">${a} × ${b} = ?</div><div class="txo">${txWrong(a, b, 4).map(v => `<button data-v="${v}">${v}</button>`).join('')}</div></div>`; G.area.onclick = e => { const bt = e.target.closest('[data-v]'); if (!bt || !G.on()) return; if (+bt.dataset.v === a * b) { txGood(G, bt); G.area.onclick = null; G.later(next, 350); } else txBad(G, bt, a + ' × ' + b + ' = ' + a * b); }; };
+  next();
+};
+GM['tx-vf'] = G => {
+  const next = () => { const [a, b] = txPick(G), ok = Math.random() < .5, sh = ok ? a * b : txWrong(a, b, 3).find(v => v !== a * b); G.area.innerHTML = `<div class="tx"><div class="txq">${a} × ${b} = ${sh}</div><div class="txo vf"><button data-v="1" class="vt">✔ Vrai</button><button data-v="0" class="vx">✖ Faux</button></div></div>`; G.area.onclick = e => { const bt = e.target.closest('[data-v]'); if (!bt || !G.on()) return; G.area.onclick = null; if ((bt.dataset.v === '1') === ok) txGood(G, bt); else txBad(G, bt, a + ' × ' + b + ' = ' + a * b); G.later(next, ok === (bt.dataset.v === '1') ? 300 : 900); }; };
+  next();
+};
+GM['tx-trou'] = G => {
+  const next = () => { const [a, b] = txPick(G), lft = Math.random() < .5; G.area.innerHTML = `<div class="tx"><div class="txq">${lft ? '?' : a} × ${lft ? b : '?'} = ${a * b}</div><div class="txo">${mix([lft ? a : b].concat(mix([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(v => v !== (lft ? a : b))).slice(0, 3))).map(v => `<button data-v="${v}">${v}</button>`).join('')}</div></div>`; G.area.onclick = e => { const bt = e.target.closest('[data-v]'); if (!bt || !G.on()) return; if (+bt.dataset.v === (lft ? a : b)) { txGood(G, bt); G.area.onclick = null; G.later(next, 350); } else txBad(G, bt, a + ' × ' + b + ' = ' + a * b); }; };
+  next();
+};
+GM['tx-bulles'] = G => {
+  const s = tabSel(G.p), n = s[rnd(s.length)], res = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => n * i);
+  G.area.innerHTML = `<div class="txh">Éclate les résultats de la <b>table de ${n}</b> !</div><div class="txb"></div>`;
+  const box = G.area.querySelector('.txb');
+  G.every(() => { const good = Math.random() < .6, v = good ? res[rnd(10)] : (() => { let x; do { x = 1 + rnd(n * 10 + 5); } while (x % n === 0 && x <= n * 10); return x; })(); const bb = document.createElement('button'); bb.className = 'txbub'; bb.textContent = v; bb.dataset.ok = good ? '1' : ''; bb.style.left = (4 + rnd(76)) + '%'; bb.style.animationDuration = (5 + Math.random() * 2) + 's'; bb.addEventListener('animationend', () => bb.remove()); box.appendChild(bb); }, 750);
+  box.addEventListener('pointerdown', e => { const bb = e.target.closest('.txbub'); if (!bb || !G.on() || bb.classList.contains('pop')) return; bb.classList.add('pop'); if (bb.dataset.ok) txGood(G, bb, '+1'); else { G.add(-1); txBad(G, bb, bb.textContent + ' n’est pas dans la table de ' + n); } setTimeout(() => bb.remove(), 200); });
+};
+GM['tx-memory'] = G => {
+  const used = new Set(), pairs = []; while (pairs.length < 6) { const [a, b] = txPick(G); if (used.has(a * b)) continue; used.add(a * b); pairs.push([a, b]); }
+  const cards = mix(pairs.flatMap(([a, b], i) => [{ i, t: a + ' × ' + b }, { i, t: String(a * b) }]));
+  G.area.innerHTML = `<div class="txm">${cards.map((c, j) => `<button class="txc" data-i="${c.i}" data-j="${j}"><span>${c.t}</span></button>`).join('')}</div>`;
+  let open = [], found = 0, t0 = Date.now(), lock = false;
+  G.area.addEventListener('click', e => { const c = e.target.closest('.txc'); if (!c || lock || !G.on() || c.classList.contains('up') || c.classList.contains('ok')) return; c.classList.add('up'); blip(600, 700, .05, 'sine', .1); open.push(c);
+    if (open.length === 2) { const [x, y] = open; open = []; if (x.dataset.i === y.dataset.i) { x.classList.add('ok'); y.classList.add('ok'); found++; txGood(G, y, '+1'); if (found === pairs.length) { G.add(Math.max(0, 10 - Math.floor((Date.now() - t0) / 10000))); G.later(G.end, 700); } } else { lock = true; setTimeout(() => { x.classList.remove('up'); y.classList.remove('up'); lock = false; }, 900); } } });
+};
+GM['tx-clavier'] = G => {
+  let a, b, v = '';
+  G.area.innerHTML = `<div class="tx"><div class="txq"></div><div class="txin"></div><div class="txk">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, 'OK'].map(k => `<button data-k="${k}">${k}</button>`).join('')}</div></div>`;
+  const q = G.area.querySelector('.txq'), inp = G.area.querySelector('.txin');
+  const next = () => { [a, b] = txPick(G); v = ''; q.textContent = a + ' × ' + b + ' = ?'; inp.textContent = '…'; };
+  const ok = () => { if (!v) return; if (+v === a * b) { txGood(G, inp); next(); } else { txBad(G, inp, a + ' × ' + b + ' = ' + a * b); v = ''; inp.textContent = '…'; } };
+  G.area.querySelector('.txk').addEventListener('pointerdown', e => { const k = e.target.closest('[data-k]'); if (!k || !G.on()) return; e.preventDefault(); const c = k.dataset.k; if (c === 'OK') return ok(); if (c === '⌫') v = v.slice(0, -1); else if (v.length < 3) v += c; inp.textContent = v || '…'; blip(500, 520, .03, 'sine', .06); if (v && +v === a * b) ok(); });
+  G.key(k => { if (/^\d$/.test(k) && v.length < 3) { v += k; inp.textContent = v; if (+v === a * b) ok(); return true; } if (k === 'Backspace') { v = v.slice(0, -1); inp.textContent = v || '…'; return true; } if (k === 'Enter') { ok(); return true; } return false; });
+  next();
+};
+GM['tx-escalier'] = G => {
+  const s = tabSel(G.p), n = s[rnd(s.length)]; let i = 1, err = 0;
+  const draw = () => { G.area.innerHTML = `<div class="tx"><div class="txh">La table de <b>${n}</b> · marche ${i} / 10</div><div class="txst">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => `<i class="${k < i ? 'ok' : k === i ? 'cur' : ''}" style="height:${10 + k * 8}%">${k < i ? n * k : ''}</i>`).join('')}</div><div class="txq">${n} × ${i} = ?</div><div class="txo">${txWrong(n, i, 4).map(v => `<button data-v="${v}">${v}</button>`).join('')}</div></div>`; };
+  G.area.addEventListener('click', e => { const bt = e.target.closest('[data-v]'); if (!bt || !G.on()) return; if (+bt.dataset.v === n * i) { G.add(2); blip(500 + i * 80, 900 + i * 80, .15, 'sine', .18); buzz(12); i++; if (i > 10) { G.add(Math.max(0, 10 - err * 2)); boom(innerWidth / 2, innerHeight / 3, '🏁 En haut !', true); G.later(G.end, 900); } else draw(); } else { err++; txBad(G, bt, n + ' × ' + i + ' = ' + n * i); } });
+  draw();
+};function playGame(p, gx) {
+  const g = gx || gameOfDay(), T = g.time == null ? 20 : g.time, ov = document.createElement('div');
   ov.className = 'gov g-' + g.k; ov.style.setProperty('--pc', PEOPLE[p].c);
   ov.innerHTML = `<div class="ghead"><span class="gsc">${g.e} <b id="gsc">0</b></span>${T ? `<span class="gtm">⏱ <b id="gtm">${T}</b></span>` : `<span class="gtm gname">${esc(g.t)}</span>`}<button class="gx" aria-label="Quitter">✕</button></div><div class="garea" id="garea"></div>`;
   document.body.appendChild(ov);
@@ -1241,10 +1320,11 @@ function playGame(p) {
   const end = () => {
     if (!alive) return; stop();
     const best = bestOf(p, g.k), rec = sc > best; if (rec) try { localStorage.setItem('famille-best-' + p + '-' + g.k, sc); } catch (e) {}
+    if (g.tx) tabDone(p, sc);
     area.innerHTML = `<div class="gend"><div class="gbig">${rec ? '🏆' : sc >= best * .7 ? '😄' : '🙃'}</div><h2>${sc} point${sc > 1 ? 's' : ''} !</h2><p>${rec ? 'Nouveau record !' : 'Ton record : ' + best}</p><button class="gobtn" data-gq="1">Trop bien !</button><button class="sbtn wide" data-gr="1">Rejouer</button></div>`;
     if (rec) boom(innerWidth / 2, innerHeight / 3, '🏆 Record !', true); else ding(2);
   };
-  ov.addEventListener('click', e => { if (e.target.closest('.gx') || e.target.closest('[data-gq]')) { stop(); ov.remove(); } else if (e.target.closest('[data-gr]')) { ov.remove(); playGame(p); } });
+  ov.addEventListener('click', e => { if (e.target.closest('.gx') || e.target.closest('[data-gq]')) { stop(); ov.remove(); } else if (e.target.closest('[data-gr]')) { ov.remove(); playGame(p, gx); } });
   const hit = (el, txt) => { const r = el.getBoundingClientRect(), f = document.createElement('div'); f.className = 'gfx'; f.textContent = txt; f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 700); };
   if (g.k === 'bulles') {
     const fill = () => { area.innerHTML = '<div class="bwrap">' + Array.from({ length: 35 }, () => '<i class="bub" data-g="b"></i>').join('') + '</div>'; };
@@ -1256,7 +1336,7 @@ function playGame(p) {
     sp = setInterval(() => { if (!alive) return; const free = holes.filter(h => !h.classList.contains('up')); if (!free.length) return; const h = free[Math.floor(Math.random() * free.length)], cat = Math.random() < .22; h.dataset.c = cat ? '1' : ''; h.firstChild.textContent = cat ? '🐱' : '🐹'; h.classList.add('up'); const sp0 = h.dataset.t = Date.now(); setTimeout(() => { if (h.dataset.t == sp0) h.classList.remove('up', 'hit'); }, Math.max(600, 1100 - sc * 15)); }, 520);
     area.addEventListener('pointerdown', e => { const h = e.target.closest('.hole'); if (!h || !alive || !h.classList.contains('up') || h.classList.contains('hit')) return; h.classList.add('hit'); if (h.dataset.c) { h.firstChild.textContent = '😾'; add(-3); blip(300, 90, .3, 'sawtooth', .12); buzz([40, 40, 40]); hit(h, 'Miaou ! −3'); } else { h.firstChild.textContent = '😵'; add(1); blip(700, 200, .12, 'square', .1); buzz(15); hit(h, ['Bonk !', 'Paf !', 'Boing !', 'Ouille !'][Math.floor(Math.random() * 4)]); } h.dataset.t = Date.now(); setTimeout(() => h.classList.remove('up', 'hit'), 350); });
   } else if (GM[g.k]) {
-    const G = { area, add, end, hit, on: () => alive, score: () => sc,
+    const G = { g, p, area, add, end, hit, on: () => alive, score: () => sc,
       every: (fn, ms) => { const id = setInterval(() => alive && fn(), ms); subs.push(() => clearInterval(id)); },
       later: (fn, ms) => { const id = setTimeout(() => alive && fn(), ms); subs.push(() => clearTimeout(id)); },
       loop: fn => { let last = performance.now(); const f = t => { if (!alive) return; fn(Math.min(50, t - last)); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); },
@@ -1291,7 +1371,7 @@ function vLiam(p) {
   <div class="road"><div class="rbar"><i style="width:${pc}%"></i>${pal.map(x => `<span class="pmark${x.ok ? ' ok' : ''}" style="left:${Math.round(x.at / r.seuil * 100)}%">${x.e}</span>`).join('')}</div><button class="cash${c.toGive ? ' won' : near ? ' near' : ''}" data-a="cagHow" data-p="${p}" aria-label="Comment gagner">💶<b>${eur(r.euros)}</b></button></div>
   <p class="tleft">${c.toGive ? `<b>${eur(c.toGive)} gagnés !</b> Montre ça à Papa ou Maman 🎉` : nextPal ? `Encore <b>${nextPal.at - c.into} points</b> pour ${nextPal.e} ${esc(nextPal.t)}` : `Encore <b>${r.seuil - c.into} points</b> pour tes ${eur(r.euros)}`}</p>${lastM ? `<p class="malus">−${Math.abs(lastM.a)} points${lastM.why ? ' · ' + esc(lastM.why) : ''}</p>` : ''}</section>
 `;
-  if (isOff(p)) return h + `<section class="card rest"><span class="re">🎉</span><span><b>Vendredi : congé !</b><small>Rien à faire aujourd’hui. Profite, et le jeu du jour est débloqué 🎮</small></span></section>` + demainCard(p) + gameCard(p);
+  if (isOff(p)) return h + `<section class="card rest">${(v => v ? `<span class="re">🎄</span><span><b>${esc(v[2])} !</b><small>Rien à faire jusqu’au ${esc(fmtDL(v[1]))}. Profite bien, et le jeu du jour est débloqué 🎮</small></span>` : `<span class="re">🎉</span><span><b>Vendredi : congé !</b><small>Rien à faire aujourd’hui. Profite, et le jeu du jour est débloqué 🎮</small></span>`)(vacOf())}</section>` + demainCard(p) + gameCard(p);
   h += `<section class="tlist">
   ${!started && hwT && nowT < hwT && toMin(hwT) - toMin(nowT) <= 60 ? `<div class="countdown" data-to="${TODAY}T${hwOf(p)}:00"><span class="ce">⏰</span><span><small>Devoirs dans</small><b>--:--</b><small>à ${hwOf(p).replace(':', 'h')}</small></span></div>` : ''}
   ${showStart ? `<button class="startbtn${hwNow ? ' now' : ''}" data-a="lStart" data-p="${p}"><span class="se">🚀</span><span><b>Je commence !</b><small>${hwNow ? 'C’est l’heure des devoirs' : 'Lance-toi quand tu veux'}</small></span><i>+${r.start}</i></button>` : ''}
@@ -1316,7 +1396,7 @@ function demainCard(p) {
   const rev = S.tasks.filter(t => isDev(t) && t.who === p && !t.done && t.sess && t.due === d);
   const rendre = S.tasks.filter(t => isDev(t) && t.who === p && !t.done && !t.sess && t.due === d && devType(t) !== 'ex');
   const row = (a, b, s) => `<div class="lev"><span class="ltm">${a}</span><div><b>${b}</b>${s ? `<small>${s}</small>` : ''}</div></div>`;
-  let x = off ? row('🎉', 'Congé', 'Rien à faire') : '';
+  let x = off ? (vacOf(d) ? row('🎄', 'Vacances', 'Rien à faire') : row('🎉', 'Congé', 'Rien à faire')) : '';
   x += evs.map(e => row(e.time ? fmtT(e.time) : 'Journée', esc(e.title), esc(e.place || (e.who === 'Famille' ? 'Toute la famille' : '')))).join('');
   if (!off && pISO(d).getDay() === 0) x += row('📂', 'Classer mes cours dans la farde', '');
   x += rev.map(t => row('📖', esc(t.subj) + ' · révision ' + esc(t.sess), esc(t.steps[0].t) + ' · pour ' + esc(fmtD(t.exam)))).join('');
@@ -1351,7 +1431,7 @@ function render() {
   EV = {}; S.events.forEach(e => EV[e.id] = e);
   document.body.classList.remove('auth');
   document.body.classList.toggle('kid', kidV);
-  document.body.classList.toggle('timv', p === 'Tim');
+  document.body.classList.toggle('timv', p === 'Tim'); document.body.classList.toggle('hastabs', !!p);
   document.body.classList.toggle('liamv', p === 'Liam');
   $('.top').style.setProperty('--pc', kidV ? PEOPLE[p].c : 'var(--ink)');
   const hr = new Date().getHours(), hello = hr < 18 ? 'Bonjour' : 'Bonsoir';
@@ -1365,7 +1445,7 @@ function render() {
   }
   $('#main').innerHTML = kidV ? vKid(p) : ({ jour: vJour, agenda: vAgenda, enfants: vEnfants, plus: vPlus })[v]();
   const al = alerts().filter(t => diffD(TODAY, t.due) <= 7).length;
-  if (kidV) $('#tabs').innerHTML = p === 'Liam' ? '<div class="in">' + [['home', 'Mes devoirs', I.list], ['plan', 'Mon agenda', I.cal]].map(([k, l, ico]) => `<button class="${KTAB === k ? 'on' : ''}" data-a="ktab" data-p="${k}" ${KTAB === k ? 'aria-current="page"' : ''}>${ico}${l}</button>`).join('') + '</div>' : '';
+  if (kidV) $('#tabs').innerHTML = p === 'Tim' ? '<div class="in">' + [['home', 'Ma journée', I.list], ['tables', 'Mes tables', I.calc]].map(([k, l, ico]) => `<button class="${(KTAB === 'tables') === (k === 'tables') ? 'on' : ''}" data-a="ktab" data-p="${k}">${ico}${l}</button>`).join('') + '</div>' : p === 'Liam' ? '<div class="in">' + [['home', 'Mes devoirs', I.list], ['plan', 'Mon agenda', I.cal]].map(([k, l, ico]) => `<button class="${KTAB === k ? 'on' : ''}" data-a="ktab" data-p="${k}" ${KTAB === k ? 'aria-current="page"' : ''}>${ico}${l}</button>`).join('') + '</div>' : '';
   else if (false) $('#tabs').innerHTML = '<div class="in">' + [['home', 'Mes devoirs', I.list], ['plan', 'Mon planning', I.cal]].map(([k, l, ico]) => `<button class="${KTAB === k ? 'on' : ''}" data-a="ktab" data-p="${k}" ${KTAB === k ? 'aria-current="page"' : ''}>${ico}${l}</button>`).join('') + '</div>';
   else $('#tabs').innerHTML = '<div class="in">' + [['jour', 'Aujourd’hui', I.moon], ['agenda', 'Agenda', I.cal], ['enfants', 'Enfants', I.ppl], ['plus', 'Plus', I.more]].map(([k, l, ico]) => `<a href="#${k}" class="${v === k ? 'on' : ''}" ${v === k ? 'aria-current="page"' : ''}>${ico}${l}${k === 'jour' && al ? `<b>${al}</b>` : ''}</a>`).join('') + '</div>';
   $('#fab').hidden = kidV;
@@ -1556,6 +1636,10 @@ async function onClick(ev) {
     case 'palGiven': { const k2 = b.dataset.k; act(() => { S.settings.palGiven = Object.assign({}, S.settings.palGiven); S.settings.palGiven[p] = [...(S.settings.palGiven[p] || []), k2].slice(-30); }, 'Récompense donnée ✓'); break; }
     case 'palSet': { const ps = palOf(p); openModal(`<h2>Récompenses en chemin · ${esc(p)}</h2><p class="small">Des petites récompenses gratuites avant les ${eur(cagRules(p).euros)}. ${esc(p)} les voit sur sa barre.</p><form class="f" data-f="pal" data-p="${p}">${ps.map(x => `<div class="row0"><label style="flex:0 0 70px">Emoji<input name="e${x.i}" value="${esc(x.e)}" maxlength="4"></label><label>À ${x.at} points<input name="t${x.i}" value="${esc(x.t)}" required></label></div>`).join('')}<p class="small">Idées gratuites : choisir le repas, joker « pas de vaisselle », choisir la musique en voiture, soirée jeu de société, inviter un copain.</p><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break; }
     case 'game': playGame(p); break;
+    case 'txPlay': playGame(b.dataset.p, txOfDay()); break;
+    case 'txSel': { const n = +b.dataset.n, cur = tabSel('Tim'); let nx = cur.includes(n) ? cur.filter(x => x !== n) : cur.concat(n).sort((u, v) => u - v); if (!nx.length) nx = [n]; S.settings.tables = Object.assign({}, S.settings.tables, { Tim: nx }); save(); render(); } break;
+    case 'txSee': txSheet(+b.dataset.n); break;
+    case 'txSay': say(b.dataset.t); break;
     case 'gameLock': toast('🔒 ' + gameHint(p)); blip(400, 250, .15, 'triangle', .1); break;
     case 'motSet': { const m = (S.settings.mot || {})[p] || {}; openModal(`<h2>💌 Mot du jour pour ${esc(p)}</h2><p class="small">Il s’affiche en haut de son écran aujourd’hui, à la place du message automatique. Valorise un effort, pas un résultat.</p><form class="f" data-f="mot" data-p="${p}"><label>Ton message<input name="t" maxlength="120" value="${m.d === TODAY ? esc(m.t) : ''}" placeholder="ex. Fière de toi pour ton contrôle de math 💪" required></label><div class="row"><button class="sbtn pri">Envoyer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break; }
     case 'malus': malusModal(p); break;

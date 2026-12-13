@@ -695,3 +695,36 @@ u.dv{background:#F59E0B}.cd.on u.de{background:#fff}
 .lev{position:relative}.xbtn{margin-left:auto;border:0;background:none;color:var(--mute);font-size:18px;width:40px;height:40px;border-radius:50%;flex:none}
 body.liamv #main{padding-bottom:120px}
 .demain .sbtn{margin-top:10px}
+
+/* ---------- Vacances + Tim : mes tables ---------- */
+.vacnote{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#E8F7EE;color:#11633a;font-weight:700}
+body.timv #main{padding-bottom:120px}
+.ttab h3{margin:0 0 6px}.ttab .small{margin:6px 0}
+.tchips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+.tch{border:0;border-radius:14px;padding:12px 0;font:inherit;font-size:22px;font-weight:800;background:var(--soft,rgba(0,0,0,.05));color:var(--ink)}
+.tch.on{background:var(--pc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}.tch.see{background:#FFF3C4;color:#6b4b00}
+.arcade.txg{margin:4px 0 14px}
+.tsheet h2{text-align:center;margin:0 0 10px}.trows{display:grid;gap:6px;margin-bottom:12px}
+.trow{display:flex;align-items:center;gap:10px;border:0;border-radius:12px;padding:10px 14px;background:var(--soft,rgba(0,0,0,.04));font:inherit;font-size:22px;color:var(--ink)}
+.trow b{margin-left:auto;color:var(--pc)}.trow i{font-style:normal;font-size:16px}
+.g-tx-quiz,.g-tx-vf,.g-tx-trou,.g-tx-clavier,.g-tx-escalier,.g-tx-memory{background:linear-gradient(160deg,#3D2BB8,#7B4DFF)}
+.g-tx-bulles{background:linear-gradient(180deg,#0E7BD6,#5CD0FF)}
+.tx{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;height:100%;padding:12px;color:#fff;text-align:center}
+.txq{font-size:44px;font-weight:900;letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.2)}
+.txh{color:#fff;font-size:18px;text-align:center;padding:8px}
+.txo{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,340px)}
+.txo button,.txk button{border:0;border-radius:18px;padding:18px 0;font:inherit;font-size:30px;font-weight:900;background:#fff;color:#3D2BB8;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.txo.vf button{font-size:24px}.txo .vt{background:#C9F7DD;color:#0b6b3a}.txo .vx{background:#FFD6DE;color:#a3122f}
+.txo button:active,.txk button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.shake{animation:txsh .35s}@keyframes txsh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.txin{min-width:140px;padding:8px 16px;border-radius:16px;background:rgba(255,255,255,.2);font-size:40px;font-weight:900}
+.txk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,300px)}.txk button{padding:12px 0;font-size:26px}
+.txb{position:relative;height:calc(100% - 50px);overflow:hidden}
+.txbub{position:absolute;bottom:-70px;width:64px;height:64px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:radial-gradient(circle at 30% 30%,#fff9,#ffffff22 60%);color:#fff;font:inherit;font-size:24px;font-weight:900;animation:txup linear forwards}
+.txbub.pop{transform:scale(1.4);opacity:0;transition:.2s}@keyframes txup{to{transform:translateY(calc(-100vh - 80px))}}
+.txm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px;height:100%;align-content:center}
+.txc{aspect-ratio:1/.8;border:0;border-radius:16px;background:#FFD23F;font:inherit;font-size:22px;font-weight:900;color:#3D2BB8;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.txc span{visibility:hidden}.txc.up,.txc.ok{background:#fff}.txc.up span,.txc.ok span{visibility:visible}.txc.ok{background:#C9F7DD;color:#0b6b3a}
+.txst{display:flex;align-items:flex-end;gap:4px;width:min(100%,340px);height:120px}
+.txst i{flex:1;border-radius:6px 6px 0 0;background:rgba(255,255,255,.25);font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:flex-start;justify-content:center;padding-top:2px}
+.txst i.ok{background:#2BC48A}.txst i.cur{background:#FFD23F}
