@@ -1300,18 +1300,18 @@ function vLiam(p) {
   h += demainCard(p) + gameCard(p) + gainsRow(c);
   return h;
 }
-/* Ma journée de demain : événements, heure des devoirs, révisions et devoirs à rendre */
+/* Ma journée de demain : événements et leçons (révisions, leçons à savoir). Pas l'heure des devoirs ni les devoirs. */
 function demainCard(p) {
-  const d = addD(TODAY, 1), off = isOff(p, d), hw = hwOf(p, d);
+  const d = addD(TODAY, 1), off = isOff(p, d);
   const evs = S.events.filter(e => e.date === d && (e.who === p || e.who === 'Famille')).sort(byT);
   const rev = S.tasks.filter(t => isDev(t) && t.who === p && !t.done && t.sess && t.due === d);
-  const rendre = S.tasks.filter(t => isDev(t) && t.who === p && !t.done && !t.sess && t.due === d);
+  const rendre = S.tasks.filter(t => isDev(t) && t.who === p && !t.done && !t.sess && t.due === d && devType(t) !== 'ex');
   const row = (a, b, s) => `<div class="lev"><span class="ltm">${a}</span><div><b>${b}</b>${s ? `<small>${s}</small>` : ''}</div></div>`;
-  let x = off ? row('🎉', 'Congé', 'Rien à faire') : hw ? row(fmtT(hw), 'Devoirs', 'Rappels à −15 min, −5 min et GO') : '';
+  let x = off ? row('🎉', 'Congé', 'Rien à faire') : '';
   x += evs.map(e => row(e.time ? fmtT(e.time) : 'Journée', esc(e.title), esc(e.place || (e.who === 'Famille' ? 'Toute la famille' : '')))).join('');
   if (!off && pISO(d).getDay() === 0) x += row('📂', 'Classer mes cours dans la farde', '');
   x += rev.map(t => row('📖', esc(t.subj) + ' · révision ' + esc(t.sess), esc(t.steps[0].t) + ' · pour ' + esc(fmtD(t.exam)))).join('');
-  x += rendre.map(t => row('🎒', esc(t.subj) + (devType(t) === 'ex' ? ' à rendre' : ' à savoir'), esc(t.what && t.what !== t.subj ? t.what : TYPN[devType(t)]) + ' · à faire aujourd’hui')).join('');
+  x += rendre.map(t => row('📖', esc(t.subj) + ' · leçon à savoir', esc(t.what && t.what !== t.subj ? t.what : TYPN[devType(t)]) + ' · à étudier aujourd’hui')).join('');
   return `<section class="card demain" style="--pc:${PEOPLE[p].c}"><h3>${hi(J.cal)}Demain · ${esc(fmtDL(d))}</h3>${x || '<p class="empty">Rien de spécial demain.</p>'}<button class="sbtn sm" data-a="lCal" data-m="${d.slice(0, 7)}" data-d="${d}" data-k="plan">Voir dans mon agenda</button></section>`;
 }const gainsRow = c => c.gains.length ? `<div class="lbl lbig">🏅 Mes derniers gains</div><div class="gainrow">${c.gains.slice(0, 8).map(x => `<span class="gchip${x.a < 0 ? ' neg' : ''}"><i>${GEMO[x.i] || '⭐'}</i><b>${x.a > 0 ? '+' : ''}${x.a}</b><small>${esc(x.w.split(' · ')[0])}</small></span>`).join('')}</div>` : '';
 function lAddSheet(p, fromPhoto) {
