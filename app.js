@@ -1282,7 +1282,7 @@ function vLiam(p) {
   <div class="road"><div class="rbar"><i style="width:${pc}%"></i>${pal.map(x => `<span class="pmark${x.ok ? ' ok' : ''}" style="left:${Math.round(x.at / r.seuil * 100)}%">${x.e}</span>`).join('')}</div><button class="cash${c.toGive ? ' won' : near ? ' near' : ''}" data-a="cagHow" data-p="${p}" aria-label="Comment gagner">💶<b>${eur(r.euros)}</b></button></div>
   <p class="tleft">${c.toGive ? `<b>${eur(c.toGive)} gagnés !</b> Montre ça à Papa ou Maman 🎉` : nextPal ? `Encore <b>${nextPal.at - c.into} points</b> pour ${nextPal.e} ${esc(nextPal.t)}` : `Encore <b>${r.seuil - c.into} points</b> pour tes ${eur(r.euros)}`}</p>${lastM ? `<p class="malus">−${Math.abs(lastM.a)} points${lastM.why ? ' · ' + esc(lastM.why) : ''}</p>` : ''}</section>
 `;
-  if (isOff(p)) return h + `<section class="card rest"><span class="re">🎉</span><span><b>Vendredi : congé !</b><small>Rien à faire aujourd’hui. Profite, et le jeu du jour est débloqué 🎮</small></span></section>` + demainCard(p) + gameCard(p) + gainsRow(c);
+  if (isOff(p)) return h + `<section class="card rest"><span class="re">🎉</span><span><b>Vendredi : congé !</b><small>Rien à faire aujourd’hui. Profite, et le jeu du jour est débloqué 🎮</small></span></section>` + demainCard(p) + gameCard(p);
   h += `<section class="tlist">
   ${!started && hwT && nowT < hwT && toMin(hwT) - toMin(nowT) <= 60 ? `<div class="countdown" data-to="${TODAY}T${hwOf(p)}:00"><span class="ce">⏰</span><span><small>Devoirs dans</small><b>--:--</b><small>à ${hwOf(p).replace(':', 'h')}</small></span></div>` : ''}
   ${showStart ? `<button class="startbtn${hwNow ? ' now' : ''}" data-a="lStart" data-p="${p}"><span class="se">🚀</span><span><b>Je commence !</b><small>${hwNow ? 'C’est l’heure des devoirs' : 'Lance-toi quand tu veux'}</small></span><i>+${r.start}</i></button>` : ''}
@@ -1297,7 +1297,7 @@ function vLiam(p) {
   if (Store.cloud && isKid() && !notifOn()) h = `<button class="notifbtn" data-a="kidPush"><span>🔔</span><span><b>Active mes rappels</b><small>Je te préviens 15 min et 5 min avant tes devoirs, puis GO à l’heure pile</small></span></button>` + h;
   const todoAll = S.tasks.filter(t => live(t) && t.kind === 'task' && !isDev(t) && t.who === p && t.due >= TODAY && diffD(TODAY, t.due) <= 1 && (!t.done || t.due === TODAY)).sort((a, b) => (a.done - b.done) || (a.due < b.due ? -1 : 1));
   if (todoAll.length) h += `<div class="lbl lbig">🎒 À préparer</div><section class="tlist">${todoAll.map(t => `<button class="htile dv${t.done ? ' done' : ''}" data-a="${t.done ? 'noop' : 'lTodo'}" data-id="${esc(t.id)}"><span class="temo">${todoEmo(t.label)}</span><span>${esc(t.label.replace(/ de (Liam|Tim)\b/, ''))}<small>${t.done ? 'prêt ✓' : t.due === TODAY ? 'pour aujourd’hui' : 'pour demain'}</small></span>${t.done ? '<i class="hok">✓</i>' : '<i class="hc">👍</i>'}</button>`).join('')}</section>`;
-  h += demainCard(p) + gameCard(p) + gainsRow(c);
+  h += demainCard(p) + gameCard(p);
   return h;
 }
 /* Ma journée de demain : événements et leçons (révisions, leçons à savoir). Pas l'heure des devoirs ni les devoirs. */
