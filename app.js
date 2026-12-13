@@ -403,7 +403,7 @@ function progOf(p) {
 /* ---------- Cagnotte (points) ---------- */
 const isNote = t => t.kind === 'note';
 const eur = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',').replace(',00', '') + ' €';
-const CAGDEF = { ex: 5, learn: 10, test: 15, theo: 10, start: 2, g60: 10, g80: 20, seuil: 500, euros: 10 };
+const CAGDEF = { ex: 3, learn: 6, test: 15, theo: 10, start: 2, g60: 10, g80: 20, seuil: 500, euros: 10 };
 const isTheo = t => t.kind === 'theo';
 const isMalus = t => t.kind === 'malus';
 const isMeta = t => ['malus', 'jphoto', 'habit', 'theo', 'note', 'start', 'farde'].includes(t.kind);
@@ -436,7 +436,7 @@ function cagHow(p) {
   <div class="gain">${J.rocket}<span>Appuyer sur « Je commence » à l’heure des devoirs</span><b>+${r.start} pts</b></div>
   <div class="gain">${J.pen}<span>Un devoir fini</span><b>+${r.ex} pts</b></div>
   <div class="gain">${J.grade}<span>Faire ta relecture maths (une fois par jour)</span><b>+${r.theo} pts</b></div>
-  <div class="gain">${J.chat}<span>Étudier une leçon</span><b>+${r.learn} pts</b></div>
+  <div class="gain">${J.chat}<span>Une leçon, étudiée petit à petit les jours avant (révisions)</span><b>+${r.learn} pts</b></div>
   <div class="gain">${J.star}<span>Contrôle réussi à 60 % ou plus</span><b>+${r.g60} pts</b></div>
   <div class="gain">${J.trophy}<span>Contrôle réussi à 80 % ou plus</span><b>+${r.g80} pts</b></div>
   <div class="gain">${J.coin}<span>Quand tu arrives à ${r.seuil} points</span><b>${eur(r.euros)}</b></div></div>
@@ -453,7 +453,7 @@ function cagParent(k) {
 }
 function rulesModal(k) {
   const r = cagRules(k), f = (n, l, st) => `<label>${l}<input name="${n}" type="number" inputmode="numeric" min="0" step="${st || 1}" value="${r[n]}"></label>`;
-  openModal(`<h2>Règles des points · ${esc(k)}</h2><form class="f" data-f="rules" data-p="${k}">${f('ex', 'Devoir fini')}${f('theo', 'Relecture maths faite')}${f('start', 'Bonus « Je commence »')}${f('learn', 'Leçon étudiée')}<div class="row0">${f('g60', 'Contrôle ≥ 60 %')}${f('g80', 'Contrôle ≥ 80 %')}</div><div class="row0">${f('seuil', 'Points nécessaires')}${f('euros', 'Montant (€)', 0.5)}</div><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`);
+  openModal(`<h2>Règles des points · ${esc(k)}</h2><form class="f" data-f="rules" data-p="${k}">${f('ex', 'Devoir fini')}${f('theo', 'Relecture maths faite')}${f('start', 'Bonus « Je commence »')}${f('learn', 'Leçon (total des révisions)')}<div class="row0">${f('g60', 'Contrôle ≥ 60 %')}${f('g80', 'Contrôle ≥ 80 %')}</div><div class="row0">${f('seuil', 'Points nécessaires')}${f('euros', 'Montant (€)', 0.5)}</div><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`);
 }
 function noteModal(k) {
   const r = cagRules(k);
@@ -586,12 +586,17 @@ function mkDev(who, d) {
   const subj = String(d.subj || 'Devoir');
   return { id: uid(), kind: 'devoir', type, who, subj, what, label: subj + ' : ' + what, due: /^\d{4}-\d{2}-\d{2}$/.test(d.due || '') ? d.due : addD(TODAY, 1), test: type === 'test', steps: steps.map(x => ({ t: x, done: false })), done: false, doneAt: null };
 }
+/* Leçon : on apprend petit à petit. Une révision par jour avant le jour J (les 3 derniers jours au plus).
+   Les points de la leçon (règle « learn », 6 par défaut) sont partagés entre les révisions :
+   3 jours → 2 + 2 + 2 · 2 jours → 3 + 3 · 1 jour → 6. Une révision ratée est perdue (ses points aussi). */
 function mkDevs(who, d) {
-  const t = mkDev(who, d); if (t.type !== 'test') return [t];
+  const t = mkDev(who, d); if (t.type !== 'learn') return [t];
   const r = cagRules(who), days = [3, 2, 1].map(n => addD(t.due, -n)).filter(x => x >= TODAY), ds = days.length ? days : [TODAY];
-  const each = Math.max(1, Math.round(r.test / ds.length));
-  return ds.map((x, i) => Object.assign(mkDev(who, Object.assign({}, d, { type: 'test' })), { due: x, exam: t.due, sess: (i + 1) + '/' + ds.length, pts: each, what: t.what, label: t.subj + ' · révision ' + (i + 1) + '/' + ds.length, steps: [{ t: ['Relire la théorie', 'Refaire les exemples', 'Me tester sans regarder'][ds.length === 1 ? 0 : Math.min(2, i + (3 - ds.length))], done: false }] }));
+  const tot = r.learn, base = Math.floor(tot / ds.length);
+  const stp = ds.length === 1 ? ['Lire la leçon', 'La redire sans regarder'] : ds.length === 2 ? ['Lire la leçon', 'La redire sans regarder'] : ['Lire la leçon', 'La redire sans regarder', 'Me tester sans regarder'];
+  return ds.map((x, i) => Object.assign(mkDev(who, Object.assign({}, d, { type: 'learn' })), { due: x, exam: t.due, sess: (i + 1) + '/' + ds.length, pts: Math.max(1, base + (i === ds.length - 1 ? tot - base * ds.length : 0)), what: t.what, label: t.subj + ' · révision ' + (i + 1) + '/' + ds.length, steps: [{ t: ds.length === 1 ? 'Étudier la leçon' : stp[i], done: false }] }));
 }
+const sessGone = t => t.sess && !t.done && t.due < TODAY;
 const PHOTO_PROMPT = () => `Tu lis la photo d'une page de journal de classe d'un élève en Belgique (enseignement secondaire, en français).
 Aujourd'hui nous sommes le ${TODAY} (${pISO(TODAY).toLocaleDateString('fr-BE', { weekday: 'long' })}).
 Relève chaque devoir, leçon à étudier, interro ou contrôle écrit sur la page.
@@ -1252,7 +1257,7 @@ const notifOn = () => { try { return Notification.permission === 'granted' && lo
 function vLiam(p) {
   const c = cagOf(p), r = c.r, pc = Math.min(100, Math.round(c.into / r.seuil * 100)), near = r.seuil - c.into <= 60;
   const ph = photoToday(p), th = S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY && !t.z);
-  const items = S.tasks.filter(t => isDev(t) && t.who === p && (!t.done || t.doneAt === TODAY) && !(t.sess && !t.done && t.due > TODAY)).sort((a, b) => (a.done - b.done) || devUrg(a, b));
+  const items = S.tasks.filter(t => isDev(t) && t.who === p && (!t.done || t.doneAt === TODAY) && !(t.sess && !t.done && t.due > TODAY) && !sessGone(t)).sort((a, b) => (a.done - b.done) || devUrg(a, b));
   const pal = palOf(p), nextPal = pal.find(x => !x.ok), started = S.tasks.some(t => t.kind === 'start' && t.who === p && t.due === TODAY && !t.z), nowT = nowHM();
   const hwT = hwOf(p), showStart = !started && !!hwT && nowT >= hwT && nowT <= '21:30' && (items.some(t => !t.done) || !th), hwNow = true;
   const open = items.filter(t => !t.done), all = perfectDay(p);
@@ -1733,7 +1738,7 @@ async function onSubmit(ev) {
   if (k === 'qa') { const p = cur(); if (!p) { const q = $('#qin'); if (q) q.focus(); return; } const snap = JSON.stringify(S); const r = addEvent(p); save(); closeModal(); if (r.task) { toast(`Tâche pour ${p.who || 'personne'} : ${p.title}`, snap); OV = {}; return; } toast(`${p.title} ajouté${r.n > 1 ? ' pour ' + r.n + ' semaines' : ''}${r.tk ? ' · ' + r.tk + ' tâche' + (r.tk > 1 ? 's' : '') + ' créée' + (r.tk > 1 ? 's' : '') : ''}`, snap); OV = {}; return; }
   if (k === 'dev') { const v = String(($('#devin') || {}).value || '').trim(); if (!v) { $('#devin')?.focus(); return; } const d = parseDev(v), who = f.dataset.p || 'Liam';
     const t = { id: uid(), kind: 'devoir', type: d.type, who, subj: d.subj, what: d.what, label: d.subj + (d.what && d.what !== d.subj ? ' : ' + d.what : ''), due: d.due, test: d.test, steps: d.steps.map(x => ({ t: x, done: false })), done: false, doneAt: null };
-    const snap = JSON.stringify(S); if (t.type === 'test') S.tasks.push(...mkDevs(who, { type: 'test', subj: d.subj, what: d.what, due: d.due })); else S.tasks.push(t); save(); closeModal(); toast(`${d.subj} noté ${devDue(t)}`, snap); return; }
+    const snap = JSON.stringify(S); if (t.type === 'learn') S.tasks.push(...mkDevs(who, { type: 'learn', subj: d.subj, what: d.what, due: d.due })); else S.tasks.push(t); save(); closeModal(); toast(`${d.subj} noté ${devDue(t)}`, snap); return; }
   if (k === 'lev') {
     const pp = f.dataset.p, t = String(fd.get('t') || '').trim(), d = String(fd.get('d') || ''), who = String(fd.get('w') || pp);
     if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
@@ -1787,6 +1792,7 @@ function shell() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S) { render(); syncFeeds(false); } });
 }
 function start() {
+  try { if (Store.cloud && !S.settings.lecon6) { const c = Object.assign({}, S.settings.cag); c.Liam = Object.assign({}, c.Liam, { ex: 3, learn: 6 }); S.settings.cag = c; S.settings.lecon6 = 1; save(); } } catch (e) {}
   S.tasks.forEach(t => { if (t.subj === 'Histoire' || t.subj === 'Géo') t.subj = 'Histoire/Géo'; });
   try { if (!Store.cloud && !localStorage.getItem('famille-tim-demo')) { localStorage.setItem('famille-tim-demo', '1');
     S.settings.tresor = Object.assign({}, S.settings.tresor, { Tim: { t: 'Une sortie au cinéma', n: 50 } });
