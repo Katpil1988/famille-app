@@ -833,19 +833,17 @@ function vLiamCal(p) {
   const m = LCAL.m || TODAY.slice(0, 7), sel = LCAL.d || TODAY, [y, mo] = m.split('-').map(Number);
   const lead = (new Date(y, mo - 1, 1).getDay() + 6) % 7, nd = new Date(y, mo, 0).getDate();
   const evOn = d => S.events.filter(e => e.date === d && (e.who === p || e.who === 'Famille')).sort(byT);
-  const devOn = d => S.tasks.filter(t => isDev(t) && t.who === p && !t.done && t.due === d);
   const prevM = iso(new Date(y, mo - 2, 1)).slice(0, 7), nextM = iso(new Date(y, mo, 1)).slice(0, 7);
   let cells = '<span class="cd e"></span>'.repeat(lead);
-  for (let k = 1; k <= nd; k++) { const d = `${m}-${pad(k)}`, ne = evOn(d).length, nv = devOn(d).length;
-    cells += `<button class="cd${d === TODAY ? ' td' : ''}${d === sel ? ' on' : ''}${isOff(p, d) ? ' off' : ''}" data-a="lCal" data-d="${d}"><b>${k}</b><i>${'<u class="de"></u>'.repeat(Math.min(3, ne))}${nv ? '<u class="dv"></u>' : ''}</i></button>`; }
-  const evs = evOn(sel), dvs = devOn(sel), canDel = e => !isKid() || e.lc;
+  for (let k = 1; k <= nd; k++) { const d = `${m}-${pad(k)}`, ne = evOn(d).length;
+    cells += `<button class="cd${d === TODAY ? ' td' : ''}${d === sel ? ' on' : ''}${isOff(p, d) ? ' off' : ''}" data-a="lCal" data-d="${d}"><b>${k}</b><i>${'<u class="de"></u>'.repeat(Math.min(3, ne))}</i></button>`; }
+  const evs = evOn(sel), canDel = e => !isKid() || e.lc;
   return `<section class="card lcal" style="--pc:${PEOPLE[p].c}"><div class="cnav"><button class="sbtn sm" data-a="lCal" data-m="${prevM}" data-d="${prevM}-01" aria-label="Mois précédent">◀</button><h3>${MOIS[mo - 1]} ${y}</h3><button class="sbtn sm" data-a="lCal" data-m="${nextM}" data-d="${nextM}-01" aria-label="Mois suivant">▶</button></div>
   <div class="cgrid">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="ch">${x}</span>`).join('')}${cells}</div>
-  <p class="clegend"><span><u class="de"></u> événement</span><span><u class="dv"></u> devoir pour ce jour-là</span></p></section>
+  <p class="clegend"><span><u class="de"></u> événement</span></p></section>
   <section class="card"><h3>${hi(J.cal)}${esc(fmtDL(sel))}${isOff(p, sel) ? ' · congé 🎉' : ''}</h3>
   ${evs.map(e => `<div class="lev"><span class="ltm">${e.time ? fmtT(e.time) : 'Journée'}</span><div><b>${esc(e.title)}</b>${e.place ? `<small>${esc(e.place)}</small>` : ''}<small>${e.who === 'Famille' ? 'Toute la famille' : ''}${e.by ? (e.who === 'Famille' ? ' · ' : '') + 'Ajouté par ' + esc(e.by) : ''}</small></div>${canDel(e) ? `<button class="xbtn" data-a="lEvDel" data-id="${esc(e.id)}" aria-label="Supprimer">✕</button>` : ''}</div>`).join('')}
-  ${dvs.map(t => `<div class="lev"><span class="ltm">📚</span><div><b>${esc(t.subj)}</b><small>${esc(TYPN[devType(t)])}${t.what && t.what !== t.subj ? ' · ' + esc(t.what) : ''}</small></div></div>`).join('')}
-  ${evs.length || dvs.length ? '' : '<p class="empty">Rien de prévu ce jour-là.</p>'}
+  ${evs.length ? '' : '<p class="empty">Rien de prévu ce jour-là.</p>'}
   <button class="addbig" data-a="lEvAdd" data-p="${p}" data-d="${sel}">＋ Ajouter un événement</button></section>`;
 }
 function lEvSheet(p, d) {
