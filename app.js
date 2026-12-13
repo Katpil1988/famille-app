@@ -1266,7 +1266,7 @@ function vLiam(p) {
   <div class="road"><div class="rbar"><i style="width:${pc}%"></i>${pal.map(x => `<span class="pmark${x.ok ? ' ok' : ''}" style="left:${Math.round(x.at / r.seuil * 100)}%">${x.e}</span>`).join('')}</div><button class="cash${c.toGive ? ' won' : near ? ' near' : ''}" data-a="cagHow" data-p="${p}" aria-label="Comment gagner">💶<b>${eur(r.euros)}</b></button></div>
   <p class="tleft">${c.toGive ? `<b>${eur(c.toGive)} gagnés !</b> Montre ça à Papa ou Maman 🎉` : nextPal ? `Encore <b>${nextPal.at - c.into} points</b> pour ${nextPal.e} ${esc(nextPal.t)}` : `Encore <b>${r.seuil - c.into} points</b> pour tes ${eur(r.euros)}`}</p>${lastM ? `<p class="malus">−${Math.abs(lastM.a)} points${lastM.why ? ' · ' + esc(lastM.why) : ''}</p>` : ''}</section>
 `;
-  if (isOff(p)) return h + `<section class="card rest"><span class="re">🎉</span><span><b>Vendredi : congé !</b><small>Rien à faire aujourd’hui. Profite, et le jeu du jour est débloqué 🎮</small></span></section>` + gameCard(p) + gainsRow(c);
+  if (isOff(p)) return h + `<section class="card rest"><span class="re">🎉</span><span><b>Vendredi : congé !</b><small>Rien à faire aujourd’hui. Profite, et le jeu du jour est débloqué 🎮</small></span></section>` + demainCard(p) + gameCard(p) + gainsRow(c);
   h += `<section class="tlist">
   ${!started && hwT && nowT < hwT && toMin(hwT) - toMin(nowT) <= 60 ? `<div class="countdown" data-to="${TODAY}T${hwOf(p)}:00"><span class="ce">⏰</span><span><small>Devoirs dans</small><b>--:--</b><small>à ${hwOf(p).replace(':', 'h')}</small></span></div>` : ''}
   ${showStart ? `<button class="startbtn${hwNow ? ' now' : ''}" data-a="lStart" data-p="${p}"><span class="se">🚀</span><span><b>Je commence !</b><small>${hwNow ? 'C’est l’heure des devoirs' : 'Lance-toi quand tu veux'}</small></span><i>+${r.start}</i></button>` : ''}
@@ -1281,10 +1281,23 @@ function vLiam(p) {
   if (Store.cloud && isKid() && !notifOn()) h = `<button class="notifbtn" data-a="kidPush"><span>🔔</span><span><b>Active mes rappels</b><small>Je te préviens 15 min et 5 min avant tes devoirs, puis GO à l’heure pile</small></span></button>` + h;
   const todoAll = S.tasks.filter(t => live(t) && t.kind === 'task' && !isDev(t) && t.who === p && t.due >= TODAY && diffD(TODAY, t.due) <= 1 && (!t.done || t.due === TODAY)).sort((a, b) => (a.done - b.done) || (a.due < b.due ? -1 : 1));
   if (todoAll.length) h += `<div class="lbl lbig">🎒 À préparer</div><section class="tlist">${todoAll.map(t => `<button class="htile dv${t.done ? ' done' : ''}" data-a="${t.done ? 'noop' : 'lTodo'}" data-id="${esc(t.id)}"><span class="temo">${todoEmo(t.label)}</span><span>${esc(t.label.replace(/ de (Liam|Tim)\b/, ''))}<small>${t.done ? 'prêt ✓' : t.due === TODAY ? 'pour aujourd’hui' : 'pour demain'}</small></span>${t.done ? '<i class="hok">✓</i>' : '<i class="hc">👍</i>'}</button>`).join('')}</section>`;
-  h += gameCard(p) + gainsRow(c);
+  h += demainCard(p) + gameCard(p) + gainsRow(c);
   return h;
 }
-const gainsRow = c => c.gains.length ? `<div class="lbl lbig">🏅 Mes derniers gains</div><div class="gainrow">${c.gains.slice(0, 8).map(x => `<span class="gchip${x.a < 0 ? ' neg' : ''}"><i>${GEMO[x.i] || '⭐'}</i><b>${x.a > 0 ? '+' : ''}${x.a}</b><small>${esc(x.w.split(' · ')[0])}</small></span>`).join('')}</div>` : '';
+/* Ma journée de demain : événements, heure des devoirs, révisions et devoirs à rendre */
+function demainCard(p) {
+  const d = addD(TODAY, 1), off = isOff(p, d), hw = hwOf(p, d);
+  const evs = S.events.filter(e => e.date === d && (e.who === p || e.who === 'Famille')).sort(byT);
+  const rev = S.tasks.filter(t => isDev(t) && t.who === p && !t.done && t.sess && t.due === d);
+  const rendre = S.tasks.filter(t => isDev(t) && t.who === p && !t.done && !t.sess && t.due === d);
+  const row = (a, b, s) => `<div class="lev"><span class="ltm">${a}</span><div><b>${b}</b>${s ? `<small>${s}</small>` : ''}</div></div>`;
+  let x = off ? row('🎉', 'Congé', 'Rien à faire') : hw ? row(fmtT(hw), 'Devoirs', 'Rappels à −15 min, −5 min et GO') : '';
+  x += evs.map(e => row(e.time ? fmtT(e.time) : 'Journée', esc(e.title), esc(e.place || (e.who === 'Famille' ? 'Toute la famille' : '')))).join('');
+  if (!off && pISO(d).getDay() === 0) x += row('📂', 'Classer mes cours dans la farde', '');
+  x += rev.map(t => row('📖', esc(t.subj) + ' · révision ' + esc(t.sess), esc(t.steps[0].t) + ' · pour ' + esc(fmtD(t.exam)))).join('');
+  x += rendre.map(t => row('🎒', esc(t.subj) + (devType(t) === 'ex' ? ' à rendre' : ' à savoir'), esc(t.what && t.what !== t.subj ? t.what : TYPN[devType(t)]) + ' · à faire aujourd’hui')).join('');
+  return `<section class="card demain" style="--pc:${PEOPLE[p].c}"><h3>${hi(J.cal)}Demain · ${esc(fmtDL(d))}</h3>${x || '<p class="empty">Rien de spécial demain.</p>'}<button class="sbtn sm" data-a="lCal" data-m="${d.slice(0, 7)}" data-d="${d}" data-k="plan">Voir dans mon agenda</button></section>`;
+}const gainsRow = c => c.gains.length ? `<div class="lbl lbig">🏅 Mes derniers gains</div><div class="gainrow">${c.gains.slice(0, 8).map(x => `<span class="gchip${x.a < 0 ? ' neg' : ''}"><i>${GEMO[x.i] || '⭐'}</i><b>${x.a > 0 ? '+' : ''}${x.a}</b><small>${esc(x.w.split(' · ')[0])}</small></span>`).join('')}</div>` : '';
 function lAddSheet(p, fromPhoto) {
   const r = cagRules(p), subs = [...SUBJ.map(x => x[0]), 'Autre'];
   openModal(`<form data-f="ladd" data-p="${p}" class="ladd" style="--pc:${PEOPLE[p].c}"><h2>${fromPhoto ? 'Photo enregistrée ✓' : 'Nouveau'}</h2>${fromPhoto ? '<p class="small">Papa et Maman la voient. Maintenant, écris ce qu’il y a dans ton journal.</p>' : ''}
@@ -1534,7 +1547,7 @@ async function onClick(ev) {
     case 'hwTime': if (hwDays(p)) { const hd = hwDays(p); openModal(`<h2>⏰ Heure des devoirs · ${esc(p)}</h2><p class="small">Le bouton « Je commence » apparaît à cette heure-là, avec un compte à rebours avant et des rappels 15 min et 5 min avant. Laisse vide les jours sans devoirs.</p><form class="f" data-f="hwd" data-p="${p}">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label class="hwrow">${DAYN[i]}<input type="time" name="d${i}" value="${hd[i] || ''}"></label>`).join('')}<div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break; }
       openModal(`<h2>${J.clock.replace('<svg ', '<svg class="h2i" ')}Ton heure des devoirs</h2><p class="small">Rappel sur le téléphone 15 min et 5 min avant.</p><form class="f" data-f="hw" data-p="${p}"><label>Heure<input type="time" name="t" value="${hwOf(p)}" required></label><div class="row"><button class="sbtn pri">Enregistrer</button><button type="button" class="sbtn" data-a="close">Annuler</button></div></form>`); break;
     case 'fardeDone': if (!S.tasks.some(t => t.kind === 'farde' && t.who === p && t.due === TODAY && !t.z)) { const [fx, fy] = centerOf(b); act(() => { S.tasks.push({ id: uid(), kind: 'farde', who: p, due: TODAY, done: true, label: 'Cours classés dans la farde' }); }, '📂 Farde rangée, bravo !'); boom(fx, fy, '📂 Bravo !'); } break;
-    case 'lCal': LCAL = { m: (b.dataset.m || LCAL.m), d: b.dataset.d || LCAL.d }; render(); break;
+    case 'lCal': LCAL = { m: (b.dataset.m || LCAL.m), d: b.dataset.d || LCAL.d }; if (b.dataset.k) { KTAB = b.dataset.k; scrollTo(0, 0); } render(); break;
     case 'lEvAdd': lEvSheet(p, b.dataset.d); break;
     case 'lEvDel': { const e = S.events.find(x => x.id === b.dataset.id); if (e) act(() => { S.events = S.events.filter(x => x.id !== e.id); S.tasks = S.tasks.filter(t => t.ev !== e.id); }, e.title + ' supprimé'); } break;
     case 'theoDone': if (!S.tasks.some(t => isTheo(t) && t.who === p && t.due === TODAY && !t.z)) { const [tx, ty] = centerOf(b), c0 = cagOf(p), pf0 = perfectDay(p), pk0 = palKeys(p); act(() => { S.tasks.push({ id: uid(), kind: 'theo', who: p, due: TODAY, done: true, label: 'Relecture maths' }); }, cheer() + ' +' + c0.r.theo + ' points'); const c1 = cagOf(p);
